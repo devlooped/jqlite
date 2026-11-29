@@ -1,5 +1,13 @@
 # Changelog
 
+## [go/v1.0.0](https://github.com/devlooped/jqlite/tree/go/v1.0.0) (2026-11-26)
+
+[Full Changelog](https://github.com/devlooped/jqlite/compare/v1.0.0...go/v1.0.0)
+
+## [v1.0.0](https://github.com/devlooped/jqlite/tree/v1.0.0) (2026-11-26)
+
+[Full Changelog](https://github.com/devlooped/jqlite/compare/go/v1.0.0-beta...v1.0.0)
+
 ## [go/v1.0.0-beta](https://github.com/devlooped/jqlite/tree/go/v1.0.0-beta) (2026-11-26)
 
 [Full Changelog](https://github.com/devlooped/jqlite/compare/v1.0.0-beta...go/v1.0.0-beta)
@@ -83,7 +91,7 @@
 
 ## [v1.0.0-beta-legacy](https://github.com/devlooped/jqlite/tree/v1.0.0-beta-legacy) (2026-03-09)
 
-[Full Changelog](https://github.com/devlooped/jqlite/compare/64a79c8b6525933c9df7a4a2c9827a28f17331ea...v1.0.0-beta-legacy)
+[Full Changelog](https://github.com/devlooped/jqlite/compare/v0.1.0...v1.0.0-beta-legacy)
 
 :hammer: Other:
 
@@ -92,6 +100,10 @@
 :twisted_rightwards_arrows: Merged:
 
 - Reduce JQSharp public API surface by hiding implementation types [\#8](https://github.com/devlooped/jqlite/pull/8) (@Copilot)
+
+## [v0.1.0](https://github.com/devlooped/jqlite/tree/v0.1.0) (2026-03-03)
+
+[Full Changelog](https://github.com/devlooped/jqlite/compare/64a79c8b6525933c9df7a4a2c9827a28f17331ea...v0.1.0)
 
 
 
