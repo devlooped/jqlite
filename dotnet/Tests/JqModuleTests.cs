@@ -126,6 +126,19 @@ public sealed class JqModuleTests : IDisposable
         Assert.Equal(["\"hello world!\""], Run("""include "greet"; greet""", resolver, "\"world\""));
     }
 
+    [Theory]
+    [InlineData("greet", JqModuleKind.Code, "greet.jq")]
+    [InlineData("greet.jq", JqModuleKind.Code, "greet.jq")]
+    [InlineData("other.json", JqModuleKind.Code, "other.json.jq")]
+    [InlineData("upper.JQ", JqModuleKind.Code, "upper.JQ")]
+    [InlineData("other.jq", JqModuleKind.Data, "other.jq.json")]
+    public void Resource_resolver_uses_the_case_insensitive_suffix_for_the_module_kind(string path, JqModuleKind kind, string resource)
+    {
+        const string prefix = "JQLite.Tests.Modules";
+        var resolver = new JqResourceResolver(typeof(JqModuleTests).Assembly, prefix);
+        Assert.Equal($"{prefix}.{resource}", resolver.GetCanonicalPath(path, kind, null, null));
+    }
+
     [Fact]
     public void Resource_resolver_reports_missing_modules()
         => Assert.Throws<JqParseException>(() => Run("""include "missing"; .""", new JqResourceResolver(typeof(JqModuleTests).Assembly, "JQLite.Tests.Modules")));

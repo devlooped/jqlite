@@ -81,13 +81,18 @@ fn main() -> Result<(), JqError> {
   `jqlite::evaluate(text, input)` parses and evaluates once.
 - `JqExpression`: `evaluate(input)`, `evaluate_with(input, &variables)` (all outputs) and
   `for_each(input, variables, on_result)` (streamed). Variable names are jq identifiers without
-  `$`; `ENV` is refused.
+  `$`; `ENV` is refused. `Debug` gives a summary with the depth limit.
 - `JqValue`: `Null`, `False`, `True`, `Number(f64)`, `String`, `Array(JqArray)`,
-  `Object(JqObject)`; `JqValue::parse(json)`, `to_json()`, and `From` for the usual Rust types.
+  `Object(JqObject)`; `JqValue::parse(json)` and `to_json()`. Numeric `From` conversions cover
+  `f32`, `f64`, `i32`, `i64`, `u32`, `u64` and `usize`. Large integers may round to the nearest
+  representable `f64`. Values, arrays and objects implement jqlite equality (`PartialEq`) and
+  print canonical JSON with `Debug`. `JqObject::from_owned` and `from_entries` keep a repeated
+  key's first position and last value.
 - `JqError`: `Parse { message, line, column }`, `Runtime { message, value }` (an uncaught error),
   `Halt { message, value, exit_code }` (`halt_error`; `halt` ends normally), `Variable`, `Json`.
 - `JqResolver` (trait: `canonical_path`, `read`) with `JqFileResolver`; `JqClock` (trait: now and
-  the zone) with `SystemClock` and `FixedOffsetClock`.
+  the zone) with `SystemClock` and `FixedOffsetClock`. `JqHandler` is the shared callback type
+  for `JqOptions::debug` and `JqOptions::stderr`.
 
 The five layers (`jqlite::values`, `syntax`, `binding`, `runtime`, `builtins`) are public so that
 the tests and the benchmark runner can drive the engine; they are not a stable interface.

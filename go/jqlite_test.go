@@ -300,6 +300,30 @@ func must(results []jqlite.Value, err error) []jqlite.Value {
 	return results
 }
 
+func TestWrapContainers(t *testing.T) {
+	array := jqlite.NewArray(jqlite.Number(1)).AsArray().Append(jqlite.Number(2))
+	wrappedArray := jqlite.FromArray(array)
+	if wrappedArray.AsArray() != array || jqlite.ToJSON(wrappedArray) != "[1,2]" {
+		t.Fatalf("array did not round trip: %s", jqlite.ToJSON(wrappedArray))
+	}
+
+	object := jqlite.NewObject(jqlite.Member{Key: "a", Value: jqlite.Number(1)}).AsObject()
+	object = object.Set("\xff", wrappedArray).Set("\xfe", jqlite.Number(2))
+	wrappedObject := jqlite.FromObject(object)
+	if wrappedObject.AsObject() != object || jqlite.ToJSON(wrappedObject) != `{"a":1,"�":2}` {
+		t.Fatalf("object did not round trip: %s", jqlite.ToJSON(wrappedObject))
+	}
+
+	emptyArray := jqlite.NewArray().AsArray()
+	if jqlite.FromArray(nil).AsArray() != emptyArray || jqlite.FromArray(&jqlite.Array{}).AsArray() != emptyArray {
+		t.Fatal("expected the canonical empty array")
+	}
+	emptyObject := jqlite.NewObject().AsObject()
+	if jqlite.FromObject(nil).AsObject() != emptyObject || jqlite.FromObject(&jqlite.Object{}).AsObject() != emptyObject {
+		t.Fatal("expected the canonical empty object")
+	}
+}
+
 func TestValuesFromAndToAny(t *testing.T) {
 	v, err := jqlite.FromAny(map[string]any{"b": []any{1, 2.5, "x", nil, true}, "a": map[string]int{"z": 1}})
 	if err != nil {

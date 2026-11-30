@@ -19,10 +19,10 @@ import { JqKind, type JqValue } from "../values/jqValue.js";
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 /**
- * A value an evaluation takes: a JSON value, where an object may also be a Map from strings (its
- * entries in order), and a property that is `undefined` is left out.
+ * A value an evaluation takes. Objects may also be Maps with string keys in entry order.
+ * An `undefined` property is omitted, and an `undefined` array element becomes null.
  */
-export type JsonInput = null | boolean | number | string | readonly JsonInput[] | ReadonlyMap<string, JsonInput> | { readonly [key: string]: JsonInput | undefined };
+export type JsonInput = null | boolean | number | string | readonly (JsonInput | undefined)[] | ReadonlyMap<string, JsonInput> | { readonly [key: string]: JsonInput | undefined };
 
 // An array, object or Map being converted to a value: its items and the values converted so far.
 class Container {
@@ -35,7 +35,7 @@ class Container {
   constructor(source: object) {
     if (Array.isArray(source)) {
       this.keys = null;
-      this.items = source as JsonInput[];
+      this.items = source as readonly (JsonInput | undefined)[];
     } else if (source instanceof Map) {
       this.keys = [];
       this.items = [];

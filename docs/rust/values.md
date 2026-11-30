@@ -50,7 +50,7 @@ fn main() -> Result<(), JqError> {
 ```
 
 - `JqValue::parse(text)` (also `text.parse::<JqValue>()`) reads exactly one JSON value, as RFC 8259 with the rules of [spec §5.3](../language/spec.md#53-json-reader): the words `nan` and `infinity` are accepted, a key given twice keeps its first position and its last value, and nesting deeper than 10,000 levels is the error `Exceeds depth limit for parsing`. Any error is `JqError::Json`.
-- `From` exists for `bool`, `f64`, `i32`, `&str`, `String`, `Vec<JqValue>`, `JqArray`, `JqObject`, and `Option<T>` (`None` is `null`). Other integer types go through `f64`: `JqValue::from(n as f64)`.
+- `From` exists for `bool`, `f32`, `f64`, `i32`, `i64`, `u32`, `u64`, `usize`, `&str`, `String`, `Vec<JqValue>`, `JqArray`, `JqObject`, and `Option<T>` (`None` is `null`). Large integers may round to the nearest representable `f64`.
 - Collecting `(key, value)` pairs gives an object in that order; a key given twice keeps its first position and its last value.
 
 ## Values on the way out
@@ -76,7 +76,7 @@ fn describe(value: &JqValue) -> String {
 
 The accessors `as_number`, `as_string`, `as_array` and `as_object` return the payload directly, and **panic** when the value is of another kind: check `kind()` or match first. `type_name()` gives the name jq's `type` prints (`"boolean"` for both `True` and `False`).
 
-`to_json()` and `Display` (and `Debug`) write the canonical compact JSON text of [spec §5.1](../language/spec.md#51-canonical-json-writer). `JqValue` does not implement `PartialEq`: compare the `to_json()` texts, or compare in the program with `==`.
+`to_json()` and `Display` (and `Debug`) write the canonical compact JSON text of [spec §5.1](../language/spec.md#51-canonical-json-writer). `JqArray` and `JqObject` also print canonical JSON with `Debug`. All three types implement `PartialEq` using jqlite equality. Object key order is ignored and NaN never equals itself, even inside a container.
 
 ## Numbers
 

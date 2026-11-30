@@ -1,6 +1,8 @@
 package jqlite_test
 
 import (
+	"errors"
+	"io"
 	"strings"
 	"testing"
 
@@ -43,15 +45,65 @@ func TestLinesStopsAtTheFirstError(t *testing.T) {
 	}
 }
 
+func TestLinesValidatesVariablesBeforeReading(t *testing.T) {
+	for _, reader := range []io.Reader{strings.NewReader(""), readFunc(func([]byte) (int, error) {
+		t.Fatal("read before variable validation")
+		return 0, io.EOF
+	})} {
+		for _, name := range []string{"ENV", "$x"} {
+			count := 0
+			for v, err := range jqlite.EvaluateLines(".", reader, map[string]jqlite.Value{name: jqlite.Null}) {
+				count++
+				if v.Kind() != jqlite.KindNull {
+					t.Fatalf("expected null with the validation error, got %s", jqlite.ToJSON(v))
+				}
+				var variableError *jqlite.VariableError
+				if !errors.As(err, &variableError) || variableError.Name != name {
+					t.Fatalf("expected a VariableError for %q, got %v", name, err)
+				}
+			}
+			if count != 1 {
+				t.Fatalf("expected one result, got %d", count)
+			}
+		}
+	}
+}
+
+func TestLinesUsesVariablesOnEachLine(t *testing.T) {
+	var seen []string
+	for v, err := range jqlite.EvaluateLines(". + $x", strings.NewReader("1\n2\n"), map[string]jqlite.Value{"x": jqlite.Number(10)}) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen = append(seen, jqlite.ToJSON(v))
+	}
+	same(t, []string{"11", "12"}, seen)
+}
+
 func TestLinesStopsReadingWhenTheLoopBreaks(t *testing.T) {
+	reads := 0
+	reader := readFunc(func(buffer []byte) (int, error) {
+		reads++
+		if reads > 1 {
+			t.Fatal("read beyond the first line")
+		}
+		return copy(buffer, "1\n"), nil
+	})
 	count := 0
-	for range jqlite.MustParse("range(1000)").Lines(strings.NewReader("1\n2\n"), nil) {
+	for _, err := range jqlite.MustParse("range(1000)").Lines(reader, nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
 		count++
 		if count == 5 {
 			break
 		}
 	}
-	if count != 5 {
-		t.Errorf("%d", count)
+	if count != 5 || reads != 1 {
+		t.Errorf("got %d results in %d reads", count, reads)
 	}
 }
+
+type readFunc func([]byte) (int, error)
+
+func (read readFunc) Read(buffer []byte) (int, error) { return read(buffer) }

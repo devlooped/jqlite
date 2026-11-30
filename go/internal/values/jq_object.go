@@ -116,8 +116,10 @@ func (o *Object) IndexOf(key string) int {
 	return -1
 }
 
-// Set gives a copy with key set: an existing key keeps its position, a new key goes last.
+// Set gives a copy with key set. Ill-formed UTF-8 is replaced with U+FFFD.
+// An existing key keeps its position, a new key goes last.
 func (o *Object) Set(key string, value Value) *Object {
+	key = CodePoints.Sanitize(key)
 	index := o.IndexOf(key)
 	if index < 0 {
 		return o.add(key, value)

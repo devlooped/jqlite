@@ -3,6 +3,7 @@
 
 use std::borrow::Borrow;
 use std::collections::HashMap;
+use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, OnceLock};
 
@@ -78,6 +79,18 @@ impl PartialEq for Key {
 
 impl Eq for Key {}
 
+impl PartialEq for JqObject {
+    fn eq(&self, other: &Self) -> bool {
+        JqValue::Object(self.clone()) == JqValue::Object(other.clone())
+    }
+}
+
+impl fmt::Debug for JqObject {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Debug::fmt(&JqValue::Object(self.clone()), f)
+    }
+}
+
 impl JqObject {
     /// The empty object.
     pub fn empty() -> JqObject {
@@ -86,17 +99,16 @@ impl JqObject {
 
     /// An empty object with room for `capacity` entries.
     pub fn with_capacity(capacity: usize) -> JqObject {
-        JqObject::from_owned(Vec::with_capacity(capacity))
+        JqObject::from_distinct_entries(Vec::with_capacity(capacity))
     }
 
-    /// Creates an object over entries the caller gives up; keys must be distinct.
-    pub fn from_owned(entries: Vec<(JqString, JqValue)>) -> JqObject {
+    fn from_distinct_entries(entries: Vec<(JqString, JqValue)>) -> JqObject {
         JqObject { data: Arc::new(Data { entries, index: OnceLock::new(), sorted: OnceLock::new() }) }
     }
 
-    /// Creates an object from entries in the order they were written, where a key may come
-    /// again: its last value wins, at the position of the first (a JSON text, §5.3).
-    pub fn from_entries(mut entries: Vec<(JqString, JqValue)>) -> JqObject {
+    /// Creates an object from owned entries in order. A repeated key keeps its first position
+    /// and its last value (spec §5.3).
+    pub fn from_owned(mut entries: Vec<(JqString, JqValue)>) -> JqObject {
         if entries.len() > LINEAR_LIMIT {
             let mut object = JqObject::with_capacity(entries.len());
             for (key, value) in entries {
@@ -118,6 +130,11 @@ impl JqObject {
             }
         }
         entries.truncate(count);
+        JqObject::from_distinct_entries(entries)
+    }
+
+    /// Creates an object from entries, with the same duplicate handling as [`Self::from_owned`].
+    pub fn from_entries(entries: Vec<(JqString, JqValue)>) -> JqObject {
         JqObject::from_owned(entries)
     }
 

@@ -96,8 +96,15 @@ func Evaluate(expression string, input Value, variables map[string]Value) ([]Val
 // reaches the top of the expression (an *Error, or a *HaltError for halt_error), the results are
 // nil.
 func (e *Expression) Evaluate(input Value, variables map[string]Value) ([]Value, error) {
+	if err := validateVariables(variables); err != nil {
+		return nil, err
+	}
+	return e.evaluate(input, variables)
+}
+
+func (e *Expression) evaluate(input Value, variables map[string]Value) ([]Value, error) {
 	var results []Value
-	err := e.EvaluateFunc(input, variables, func(v Value) bool {
+	err := e.evaluateFunc(input, variables, func(v Value) bool {
 		results = append(results, v)
 		return true
 	})
@@ -111,11 +118,13 @@ func (e *Expression) Evaluate(input Value, variables map[string]Value) ([]Value,
 // produced; onResult gives false to stop the evaluation (stopping is not an error). An error that
 // reaches the top of the expression comes after the results produced before it.
 func (e *Expression) EvaluateFunc(input Value, variables map[string]Value, onResult func(Value) bool) error {
-	for name := range variables {
-		if !isIdentifier(name) || name == "ENV" {
-			return &VariableError{name}
-		}
+	if err := validateVariables(variables); err != nil {
+		return err
 	}
+	return e.evaluateFunc(input, variables, onResult)
+}
+
+func (e *Expression) evaluateFunc(input Value, variables map[string]Value, onResult func(Value) bool) error {
 	options := &runtime.EvaluationOptions{
 		Variables:   variables,
 		Environment: e.environment,
@@ -148,6 +157,15 @@ func (e *Expression) Results(input Value, variables map[string]Value) iter.Seq2[
 			yield(Null, err)
 		}
 	}
+}
+
+func validateVariables(variables map[string]Value) error {
+	for name := range variables {
+		if !isIdentifier(name) || name == "ENV" {
+			return &VariableError{name}
+		}
+	}
+	return nil
 }
 
 func isIdentifier(name string) bool {

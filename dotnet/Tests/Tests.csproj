@@ -24,6 +24,9 @@
     <!-- Modules for JqResourceResolver, named as JqModuleTests expects. -->
     <EmbeddedResource Include="Modules\greet.jq" LogicalName="JQLite.Tests.Modules.greet.jq" />
     <EmbeddedResource Include="Modules\sub\helper.jq" LogicalName="JQLite.Tests.Modules.sub.helper.jq" />
+    <EmbeddedResource Include="Modules\other.json.jq" LogicalName="JQLite.Tests.Modules.other.json.jq" />
+    <EmbeddedResource Include="Modules\upper.JQ" LogicalName="JQLite.Tests.Modules.upper.JQ" />
+    <EmbeddedResource Include="Modules\other.jq.json" LogicalName="JQLite.Tests.Modules.other.jq.json" />
   </ItemGroup>
 
   <ItemGroup>

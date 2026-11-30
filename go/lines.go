@@ -16,9 +16,13 @@ const maxLine = 1 << 30
 // before they are yielded. Each value is evaluated alone (spec §12): halt ends only the evaluation
 // of its value. A line that is not JSON, an error that reaches the top of the expression or an
 // error of the reader is yielded with Null and ends the sequence; breaking out of the loop stops
-// reading.
+// reading. Variable names are validated when iteration starts, before the reader is used.
 func (e *Expression) Lines(r io.Reader, variables map[string]Value) iter.Seq2[Value, error] {
 	return func(yield func(Value, error) bool) {
+		if err := validateVariables(variables); err != nil {
+			yield(Null, err)
+			return
+		}
 		scanner := bufio.NewScanner(r)
 		scanner.Buffer(make([]byte, 64*1024), maxLine)
 		number := 0
@@ -33,7 +37,7 @@ func (e *Expression) Lines(r io.Reader, variables map[string]Value) iter.Seq2[Va
 				yield(Null, fmt.Errorf("jqlite: line %d: %w", number, err))
 				return
 			}
-			results, err := e.Evaluate(input, variables)
+			results, err := e.evaluate(input, variables)
 			if err != nil {
 				yield(Null, err)
 				return

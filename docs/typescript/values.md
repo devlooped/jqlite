@@ -35,8 +35,8 @@ console.log(JSON.stringify(Jq.evaluate(".", { a: undefined, b: [1] })));
 [{"b":[1]}]
 ```
 
-The `JsonInput` type admits `undefined` only as a property value; an `undefined` array element is
-accepted at run time, as `JSON.stringify` accepts it.
+The `JsonInput` type accepts `undefined` in readonly arrays and object properties. An array element
+with that value becomes `null`, and an object property with that value is omitted.
 
 ## Numbers
 

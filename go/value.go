@@ -59,6 +59,14 @@ func String(s string) Value { return values.FromString(s) }
 // NewArray gives an array of the items.
 func NewArray(items ...Value) Value { return values.FromArray(values.ArrayOf(items...)) }
 
+// FromArray wraps an array without copying it. Nil and zero arrays give the empty array.
+func FromArray(array *Array) Value {
+	if array == nil || array.Count() == 0 {
+		array = values.EmptyArray
+	}
+	return values.FromArray(array)
+}
+
 // Member is a key and its value, for NewObject.
 type Member struct {
 	Key   string
@@ -73,6 +81,14 @@ func NewObject(members ...Member) Value {
 		builder.Set(values.CodePoints.Sanitize(m.Key), m.Value)
 	}
 	return values.FromObject(builder.ToObject())
+}
+
+// FromObject wraps an object without copying it. Nil and zero objects give the empty object.
+func FromObject(object *Object) Value {
+	if object == nil || object.Count() == 0 {
+		object = values.EmptyObject
+	}
+	return values.FromObject(object)
 }
 
 // ParseJSON reads exactly one JSON value (spec §5.3: NaN, Infinity and their relatives are read

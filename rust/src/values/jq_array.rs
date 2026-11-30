@@ -1,5 +1,6 @@
 //! Immutable arrays that are changed in place by their only owner (porting guide §2.9).
 
+use std::fmt;
 use std::sync::Arc;
 
 use super::jq_value::{DropLevel, JqValue, drop_pending};
@@ -30,6 +31,18 @@ impl Drop for Items {
             Some(_level) => self.0.clear(),
             None => drop_pending(self.0.drain(..).filter(JqValue::is_container).collect()),
         }
+    }
+}
+
+impl PartialEq for JqArray {
+    fn eq(&self, other: &Self) -> bool {
+        JqValue::Array(self.clone()) == JqValue::Array(other.clone())
+    }
+}
+
+impl fmt::Debug for JqArray {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Debug::fmt(&JqValue::Array(self.clone()), f)
     }
 }
 

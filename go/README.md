@@ -40,7 +40,7 @@ for r, err := range expression.Results(input, min) {
   once. `MustParse` panics on an error. `Evaluate(expression, input, variables)` parses and evaluates.
 - `Expression.Evaluate` gives all results; `EvaluateFunc` pushes each result to a callback that
   gives false to stop; `Results` is an `iter.Seq2[Value, error]` for `range`; `Lines` evaluates each
-  value of a JSON Lines stream alone.
+  value of a JSON Lines stream alone and validates host variable names once before reading.
 - Host variables: `map[string]Value`, names without `$` (`"root"` is `$root`), validated before
   evaluation (`*VariableError`; `ENV` is not allowed).
 - `Options`: `Resolver` (modules: `FileResolver`, `FSResolver` over an `fs.FS` such as an
@@ -52,7 +52,9 @@ for r, err := range expression.Results(input, min) {
 - Values: Go has no ordered JSON value, so `Value` is the engine's own (immutable, keys in insertion
   order), with `ParseJSON`/`ToJSON` (canonical text, §5.1), `FromAny`/`ToAny` (`map[string]any` has
   no order: `FromAny` sorts its keys, `ToAny` loses the order), and `Null`, `Bool`, `Number`,
-  `String`, `NewArray`, `NewObject`. Strings are UTF-8; ill-formed input becomes U+FFFD (§4.1).
+  `String`, `NewArray`, `NewObject`. `FromArray` and `FromObject` wrap existing containers without
+  copying and treat nil and zero containers as empty. Ill-formed UTF-8 in strings and object keys
+  becomes U+FFFD (§4.1).
 
 ## Build, test, benchmark
 

@@ -81,7 +81,7 @@ The sequence ends at the first error, which is yielded with `jqlite.Null`:
 | a line that is not one JSON value | `jqlite: line 2: Object keys must be strings at line 1, column 2 (while parsing '{x')` |
 | a run-time error of the program | a `*jqlite.Error`, such as `Cannot index array with string ("a")` |
 | `halt_error` | a `*jqlite.HaltError` |
-| an invalid variable name | a `*jqlite.VariableError`, when the first value is evaluated |
+| an invalid variable name | a `*jqlite.VariableError`, when iteration begins, before the reader is used |
 | an error of the reader | the reader's error |
 
 The error of a bad line wraps the `ParseJSON` error with the line number (`%w`). The results of the

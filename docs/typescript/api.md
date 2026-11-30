@@ -88,6 +88,6 @@ All three throw `JqError` for an uncaught error and `JqHaltError` for `halt_erro
 | Symbol | Description |
 | --- | --- |
 | `JsonValue` (*type*) | `null \| boolean \| number \| string \| JsonValue[] \| { [key: string]: JsonValue }`: a result. |
-| `JsonInput` (*type*) | `null \| boolean \| number \| string \| readonly JsonInput[] \| ReadonlyMap<string, JsonInput> \| { readonly [key: string]: JsonInput \| undefined }`: an input or a variable value. |
+| `JsonInput` (*type*) | `null \| boolean \| number \| string \| readonly (JsonInput \| undefined)[] \| ReadonlyMap<string, JsonInput> \| { readonly [key: string]: JsonInput \| undefined }`: an input or a variable value. |
 
 How values cross the boundary is described in [Values](values.md).

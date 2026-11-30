@@ -6,8 +6,9 @@ namespace JQLite;
 /// <summary>
 /// A <see cref="JqResolver"/> over the embedded resources of an assembly. A resource name is the
 /// <see cref="Prefix"/> and the path with <c>/</c> and <c>\</c> turned into dots, plus <c>.jq</c> (code)
-/// or <c>.json</c> (data) unless the path ends with one; a directive in a module is relative to that
-/// module's name without its last segment. Safe to use from several threads.
+/// or <c>.json</c> (data) if the path lacks the suffix for that kind. The suffix check is ordinal
+/// and case-insensitive. Resource lookup uses the resulting name as written. A directive in a
+/// module is relative to that module's name without its last segment. Safe to use from several threads.
 /// </summary>
 /// <remarks>With the prefix <c>MyApp.Filters</c>, <c>include "utils"</c> is <c>MyApp.Filters.utils.jq</c>, and <c>include "sub/helper"</c> in it is <c>MyApp.Filters.sub.helper.jq</c>.</remarks>
 /// <param name="assembly">The assembly whose embedded resources hold the modules.</param>
