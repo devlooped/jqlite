@@ -137,7 +137,7 @@ let caught = jqlite::parse_with("def f: 1 + f; try f catch .", &options)?;
 let message = caught.evaluate(JqValue::Null)?; // ["Maximum call depth exceeded"]
 ```
 
-- The default is 1000. Any `usize` is accepted. With `0`, no jq-defined function can be called at all, not even `map`.
+- The default is 1,000. Any `usize` is accepted. Zero disallows every jqlite-defined call.
 - There are no tail calls: every active call counts ([spec §11](../language/spec.md#11-limits)).
 - Recursion up to the limit never exhausts the host stack, whatever the limit and the thread's stack size: the engine continues on a new stack segment. A high limit costs memory, not a crash.
 - Programs whose results depend on the exact depth at which the limit triggers are not portable between implementations.

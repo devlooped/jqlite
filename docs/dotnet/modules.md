@@ -162,7 +162,7 @@ from several threads. Both built-in resolvers are.
 | the resolver throws `JqException`, `IOException` or `UnauthorizedAccessException` | `JqParseException` with the exception's message | a run-time error with that message |
 | the resolver throws any other exception | it propagates unchanged | it propagates unchanged |
 | a syntax error in a module | `JqParseException` naming the module | a run-time error |
-| a module imports itself, directly or not | `JqParseException`: `circular import of …` | no error: `modulemeta` reads only the module it names |
+| an `import` or `include` closes a cycle | `JqParseException`: `circular import of …` names the already-loading target. The location identifies the containing module and the directive's keyword. | no error: `modulemeta` reads only the module it names |
 
 The messages of a `JqParseException` end with the position. For `include "nonexistent"; .` with a
 resolver that does not know it, and for a module `a.jq` with a syntax error:

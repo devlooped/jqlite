@@ -92,8 +92,14 @@ class JqBoundaryTests {
 
     @Test
     void maxDepthIsBetweenOneAndTheLimit() {
-        assertEquals(JqOptions.MAX_DEPTH_LIMIT, JqOptions.defaults().withMaxDepth(JqOptions.MAX_DEPTH_LIMIT).maxDepth());
+        String program = "def f: if . == 0 then 0 else . - 1 | f end; try f catch .";
+        JqExpression minimum = Jq.parse(program, JqOptions.defaults().withMaxDepth(1));
+        assertEquals(List.of("0"), texts(minimum.evaluate(json("0"))));
+        assertEquals(List.of("\"Maximum call depth exceeded\""), texts(minimum.evaluate(json("1"))));
+        JqExpression maximum = Jq.parse(program, JqOptions.defaults().withMaxDepth(100_000));
+        assertEquals(List.of("0"), texts(maximum.evaluate(json("1"))));
         assertThrows(IllegalArgumentException.class, () -> JqOptions.defaults().withMaxDepth(0));
+        assertThrows(IllegalArgumentException.class, () -> JqOptions.defaults().withMaxDepth(-1));
         assertThrows(IllegalArgumentException.class, () -> JqOptions.defaults().withMaxDepth(JqOptions.MAX_DEPTH_LIMIT + 1));
     }
 

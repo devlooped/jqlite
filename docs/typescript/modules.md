@@ -110,7 +110,7 @@ directive: ` at line L, column C` in the program, ` at <identity>, line L, colum
 | --- | --- |
 | no resolver, or the resolver returns `null` | `module not found: <path> at line L, column C` |
 | the resolver throws | the message of what it threw, then the position of the directive |
-| a module imports itself, directly or not | `circular import of <identity>`, then the position of the directive |
+| an `import` or `include` closes a cycle | `circular import of <identity>` names the already-loading target. The location identifies the containing module and the directive's keyword. |
 | a syntax or binding error in a module | the error, then ` at <identity>, line L, column C`, the position in the module |
 | a data module that is not JSON values | `error loading data file <identity>: ` and the reason |
 

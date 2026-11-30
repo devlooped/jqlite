@@ -204,6 +204,21 @@ fn options_max_depth_limits_recursion() {
 }
 
 #[test]
+fn options_max_depth_default_zero_and_portable_endpoints() {
+    let program = "def f: if . == 0 then 0 else . - 1 | f end; try f catch .";
+    let exceeded = "\"Maximum call depth exceeded\"";
+    let default = jqlite::parse(program).expect("the expression parses");
+    assert_eq!(texts(&default.evaluate(json("999")).expect("it evaluates")), ["0"]);
+    assert_eq!(texts(&default.evaluate(json("1000")).expect("it evaluates")), [exceeded]);
+    for (max_depth, at_zero, at_one) in [(0, exceeded, exceeded), (1, "0", exceeded), (100_000, "0", "0")] {
+        let options = JqOptions { max_depth, ..JqOptions::default() };
+        let expression = jqlite::parse_with(program, &options).expect("the expression parses");
+        assert_eq!(texts(&expression.evaluate(json("0")).expect("it evaluates")), [at_zero]);
+        assert_eq!(texts(&expression.evaluate(json("1")).expect("it evaluates")), [at_one]);
+    }
+}
+
+#[test]
 fn parse_errors_have_a_position() {
     let cases = [
         ("1 +", "Unexpected end of program at line 1, column 4", 1, 4),

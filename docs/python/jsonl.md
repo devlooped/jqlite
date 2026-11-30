@@ -38,7 +38,7 @@ Carol
 ```
 
 - `inputs` is read lazily, one value at a time: the file above is never loaded whole.
-- The results of one value are all computed before the first of them is yielded (each value runs through `Expression.evaluate`).
+- Each value starts a fresh evaluation through `Expression.evaluate`. Its results are computed before they are yielded, in input order.
 - `variables` apply to every evaluation.
 - An error raises from the generator ([Errors](errors.md)) and ends it: the values after the one that failed are not evaluated.
 - `halt` ends only the evaluation of its value; the next value is evaluated as usual.

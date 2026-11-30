@@ -82,6 +82,9 @@ the builtins written in jqlite (`map`, `select`, `limit` and many others). There
 every active call counts. Past the limit, the evaluation raises the run-time error
 `Maximum call depth exceeded`, which `try` catches like any other error.
 
+The default is 1,000. `Jq.parse` accepts integers from 0 through `Number.MAX_SAFE_INTEGER`
+and throws `RangeError` for other supplied values. Zero disallows every jqlite-defined call.
+
 ```typescript
 import { Jq, JqError } from "@devlooped/jqlite";
 
@@ -104,9 +107,6 @@ Maximum call depth exceeded
 No recursion uses the JavaScript stack: the interpreter keeps its own stack on the heap. The limit
 can therefore be raised as far as memory allows; the tests run recursions 1,000,000 calls deep.
 Up to the limit, a program never fails with a `RangeError`.
-
-The value is not checked. Give a positive integer: with `0` or less, every call of a jq-defined
-function fails, and with `NaN` or `Infinity` there is no limit.
 
 The spec's account of depth is in [spec §11](../language/spec.md#11-limits).
 

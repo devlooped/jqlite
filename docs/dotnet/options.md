@@ -92,6 +92,9 @@ defined in the prelude, such as `map`) that are active at the same time. Past it
 raises the error `Maximum call depth exceeded`. It is an ordinary run-time error: `try` catches
 it, and uncaught it is a [JqException](xref:JQLite.JqException).
 
+The default is 1,000. The range is 0 through `int.MaxValue`. Zero disallows every
+jqlite-defined call. Assigning a negative value throws `ArgumentOutOfRangeException`.
+
 ```csharp
 using System.Text.Json;
 using JQLite;
@@ -120,8 +123,6 @@ catch (JqException ex)
 - The limit is the only one a program meets: up to it, recursion never overflows the .NET stack,
   even on a thread with a small stack, and past it the error is always `Maximum call depth exceeded`,
   never a crash.
-- The value is not validated. With `0` or a negative value, the first call of a jqlite function
-  fails; operators and native builtins (`1 + 1`, `length`) still work.
 - Builtins implemented natively do not count, and `range`, `limit` and other generators have no
   length limit.
 

@@ -80,6 +80,21 @@ public class JqBoundaryTests
     }
 
     [Theory]
+    [InlineData(0, "\"Maximum call depth exceeded\"", "\"Maximum call depth exceeded\"")]
+    [InlineData(1, "0", "\"Maximum call depth exceeded\"")]
+    [InlineData(100_000, "0", "0")]
+    public void Options_max_depth_accepts_zero_and_portable_endpoints(int depth, string atZero, string atOne)
+    {
+        var expression = Jq.Parse("def f: if . == 0 then 0 else . - 1 | f end; try f catch .", new JqOptions { MaxDepth = depth });
+        Assert.Equal([atZero], Texts(expression.Evaluate(Json("0"))));
+        Assert.Equal([atOne], Texts(expression.Evaluate(Json("1"))));
+    }
+
+    [Fact]
+    public void Options_max_depth_rejects_a_negative_assignment()
+        => Assert.Throws<ArgumentOutOfRangeException>(nameof(JqOptions.MaxDepth), () => new JqOptions { MaxDepth = -1 });
+
+    [Theory]
     [InlineData("1 +", "Unexpected end of program at line 1, column 4", 1, 4)]
     [InlineData(".a |\n  foo", "foo/0 is not defined at line 2, column 3", 2, 3)]
     [InlineData(". as $x | break $x", "$*label-x is not defined at line 1, column 11", 1, 11)]

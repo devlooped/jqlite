@@ -263,7 +263,7 @@ Options are read when the expression is parsed and apply to every evaluation of 
 | `Resolver` | none: no module exists | `import`, `include` and `modulemeta` (see [Modules](#modules)) |
 | `Environment` | the process environment | `$ENV` and `env`, in the dictionary's order |
 | `TimeProvider` | `TimeProvider.System` | `now`, and the local time zone of `localtime`, `strflocaltime`, `%z` and `%Z` |
-| `MaxDepth` | 1000 | the calls of jq-defined functions active at once; beyond it, the catchable error `Maximum call depth exceeded` (deep recursion never overflows the .NET stack) |
+| `MaxDepth` | 1000 | the calls of jq-defined functions active at once. Zero disallows all such calls. Assigning a negative value throws `ArgumentOutOfRangeException`. A call past the limit raises the catchable error `Maximum call depth exceeded` |
 | `Debug` | none: values are dropped | receives the input of each `debug` and each message of `debug(msgs)`, as is: `1 \| debug("m")` gives it `"m"` (jq prints `["DEBUG:","m"]` to standard error) |
 | `Stderr` | none: values are dropped | receives the input of each `stderr`, as is |
 

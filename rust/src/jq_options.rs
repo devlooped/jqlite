@@ -23,9 +23,9 @@ pub struct JqOptions {
     /// The source of `now` and of the local time zone (`localtime`, `strflocaltime`, `%z`, `%Z`).
     /// The default is the system clock in UTC: the standard library cannot tell the local zone.
     pub clock: Arc<dyn JqClock>,
-    /// The maximum number of calls of jq-defined functions active at once (spec §11); beyond it,
-    /// the catchable error `Maximum call depth exceeded`. Deeper recursion never exhausts the host
-    /// stack.
+    /// The maximum number of calls of jq-defined functions active at once (spec §11). Defaults
+    /// to 1000. Zero disallows all jq-defined calls. A call past the limit raises the catchable
+    /// error `Maximum call depth exceeded`.
     pub max_depth: usize,
     /// Receives the value of each `debug` (its input) and each message of `debug(msgs)`, as is.
     /// Without one, the values are dropped.

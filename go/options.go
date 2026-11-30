@@ -22,9 +22,9 @@ type Options struct {
 	// zone's name (time.Time.Zone) is the abbreviation of %Z; an empty name prints the offset.
 	Location *time.Location
 
-	// MaxDepth is the maximum number of calls of jq-defined functions active at once (spec §11);
-	// beyond it, the catchable error "Maximum call depth exceeded". Deeper recursion never exhausts
-	// the host stack. 0 is the default, 1000.
+	// MaxDepth is the maximum number of calls of jq-defined functions active at once (spec §11).
+	// Zero selects the default, 1000. ParseWithOptions rejects negative values. A call past the
+	// limit raises the catchable error "Maximum call depth exceeded".
 	MaxDepth int
 
 	// Debug receives the value of each debug (its input) and each message of debug(msgs), as is.

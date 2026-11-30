@@ -33,7 +33,7 @@ The public API of the crate `jqlite` is what the crate root re-exports. The modu
 | `pub resolver: Option<Arc<dyn JqResolver>>` | Resolves `import`, `include` and `modulemeta`. Default `None`: no module exists. |
 | `pub environment: Option<Vec<(String, String)>>` | The variables of `$ENV` and `env`, in order. Default `None`: the process environment. |
 | `pub clock: Arc<dyn JqClock>` | The source of `now` and of the local zone. Default `Arc::new(SystemClock)`. |
-| `pub max_depth: usize` | The most calls of jq-defined functions active at once. Default `1000`. |
+| `pub max_depth: usize` | The most calls of jq-defined functions active at once. Default `1000`. Zero disallows every jqlite-defined call. |
 | `pub debug: Option<JqHandler>` | Receives the values of `debug` and `debug(msgs)`. Default `None`: dropped. |
 | `pub stderr: Option<JqHandler>` | Receives the values of `stderr`. Default `None`: dropped. |
 

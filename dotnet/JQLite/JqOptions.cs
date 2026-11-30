@@ -6,6 +6,8 @@ namespace JQLite;
 /// <remarks>Options are read when the expression is parsed (<see cref="Jq.Parse(string, JqOptions)"/>) and apply to every evaluation of it.</remarks>
 public sealed class JqOptions
 {
+    readonly int maxDepth = 1000;
+
     /// <summary>Resolves <c>import</c> and <c>include</c> directives and <c>modulemeta</c>; without one, no module exists.</summary>
     public JqResolver? Resolver { get; init; }
 
@@ -19,10 +21,20 @@ public sealed class JqOptions
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
 
     /// <summary>
-    /// The maximum number of calls of jq-defined functions active at once (spec §11); beyond it, the
-    /// catchable error <c>Maximum call depth exceeded</c>. Deeper recursion never exhausts the host stack.
+    /// The maximum number of calls of jq-defined functions active at once (spec §11). Defaults to
+    /// 1000. Zero disallows all jq-defined calls. A call past the limit raises the catchable error
+    /// <c>Maximum call depth exceeded</c>.
     /// </summary>
-    public int MaxDepth { get; init; } = 1000;
+    /// <exception cref="ArgumentOutOfRangeException">The assigned limit is negative.</exception>
+    public int MaxDepth
+    {
+        get => maxDepth;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value, nameof(MaxDepth));
+            maxDepth = value;
+        }
+    }
 
     /// <summary>
     /// Receives the value of each <c>debug</c> (its input) and each message of <c>debug(msgs)</c>, as

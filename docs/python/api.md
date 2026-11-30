@@ -32,7 +32,7 @@ The public names of the package are those of `jqlite.__all__`, all importable fr
 | --- | --- | --- | --- |
 | `resolver` | `Resolver \| None` | `None` | Resolves `import`, `include` and `modulemeta`; `None`: no module exists. |
 | `environment` | `Mapping[str, str] \| None` | `None` | The variables of `$ENV` and `env`; `None`: the process environment. |
-| `clock` | `Clock` | `SystemClock()` | The source of `now` and of the local zone. |
+| `clock` | `Clock` or `None` | `SystemClock()` | The source of `now` and of the local zone. With `None`, `now` raises an error and the local zone is UTC. |
 | `max_depth` | `int` | `1000` | The most calls of jq-defined functions active at once, 0 to 100,000; `ValueError` otherwise. |
 | `debug` | `Callable[[Any], None] \| None` | `None` | Receives each value of `debug` and each message of `debug(msgs)`. |
 | `stderr` | `Callable[[Any], None] \| None` | `None` | Receives the input of each `stderr`. |

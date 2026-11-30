@@ -28,7 +28,7 @@ options = jqlite.Options(
 )
 jqlite.parse("$ENV.HOME", options).evaluate(None)   # ["/home/me"]
 
-# One evaluation per value of a JSON Lines stream (also evaluate_each_async).
+# One evaluation per input value, in order (also evaluate_each_async).
 for result in jqlite.evaluate_each(".name", [{"name": "a"}, {"name": "b"}]):
     print(result)
 
@@ -54,6 +54,9 @@ The callbacks (`stream`'s, `debug`, `stderr`, a resolver's methods) run on the t
 parses or evaluates: the library starts no thread. `max_depth` is an `int` from 0 to 100,000
 (`jqlite.Options` raises `ValueError` otherwise): 100,000 levels of calls run on a thread with a
 256 KB stack and take about 70 MB while they are active (0.7 KB a level).
+
+The default clock is `SystemClock()`. With `Options(clock=None)`, `now` raises the catchable
+error `now/0 requires a host clock` and the local zone is UTC with no abbreviation.
 
 Importing `jqlite` changes nothing in the process. While a parse or an evaluation runs, the
 library raises Python's recursion limit (`sys.setrecursionlimit`, a setting of the process) to

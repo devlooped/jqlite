@@ -32,7 +32,7 @@ The tests:
 | `tests/binding.rs` | 39 | resolver: hops and slots printed, single calls, binding errors, modules, the catalogue checked against the N and P lists of spec §9 |
 | `tests/runtime.rs` | 25 | interpreter: `MaxDepth`, deep recursion on a small stack, order of outputs, native and prelude `_modify`/`_assign` agree, every native is implemented |
 | `tests/regex_engine.rs` | 6 | the regex engine: random patterns against a plain backtracking matcher of the same programs (`support/backtracking_matcher.rs`, `support/regex_fuzz.rs`), patterns and inputs that need linear time, the largest patterns of spec §11 run by the matcher, a hundred groups nested on a 256 KB stack |
-| `tests/api.rs` | 32 | the host boundary: options, variables, errors, resolvers, 64 threads on one expression |
+| `tests/api.rs` | 38 | the host boundary: options, variables, errors, resolvers, 64 threads on one expression |
 | `tests/linear.rs` | 4 | what must stay linear: bytes allocated while an array, an object or a string grows in a loop, and by a regex search over a long input |
 | `tests/portability.rs` | 6 | the portability rules of `AGENTS.md` on the sources of the five layers, with the files allowed each exception and why; the order of the layers; the one dependency. Its patterns, like those of the other tests, run on the crate's own engine (`support/pattern.rs`) |
 
@@ -93,6 +93,8 @@ fn main() -> Result<(), JqError> {
 - `JqResolver` (trait: `canonical_path`, `read`) with `JqFileResolver`; `JqClock` (trait: now and
   the zone) with `SystemClock` and `FixedOffsetClock`. `JqHandler` is the shared callback type
   for `JqOptions::debug` and `JqOptions::stderr`.
+- `JqOptions::max_depth` accepts any `usize` and defaults to 1,000. Zero disallows every call of a
+  jqlite-defined function.
 
 The five layers (`jqlite::values`, `syntax`, `binding`, `runtime`, `builtins`) are public so that
 the tests and the benchmark runner can drive the engine; they are not a stable interface.

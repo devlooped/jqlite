@@ -79,7 +79,8 @@ Java has no standard ordered JSON value, so the host works with the engine's imm
 writer: key order kept, canonical number text). Errors: `JqParseException` (`line()`, `column()`),
 `JqException` (`value()`, the jqlite error value), `JqHaltException` (`exitCode()`); invalid host
 variable names (`$x`, `ENV`, `a-b`) are an `IllegalArgumentException` before evaluation.
-`Jq.evaluateLines` evaluates each value of a JSON Lines reader alone.
+`Jq.evaluateLines` evaluates each value of a JSON Lines reader independently, in order.
+`halt` ends the current value's evaluation.
 
 ## What the port guarantees
 

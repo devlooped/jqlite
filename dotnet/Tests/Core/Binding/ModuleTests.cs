@@ -26,7 +26,7 @@ public class ModuleTests
     [InlineData("import \"double\" as d; import \"nope\" as n; 1", "module not found: nope @main:1:23")]
     [InlineData("import \"broken\" as b; 1", "Expected ')' but found ';' @broken.jq:1:15")]
     [InlineData("import \"usesmain\" as u; 1", "mainf/0 is not defined @usesmain.jq:1:15")]
-    [InlineData("import \"cycle1\" as c; 1", "circular import of cycle1.jq @cycle2.jq:1:1")]
+    [InlineData("import \"cycle1\" as c; 1", "circular import of cycle1.jq @cycle2.jq:2:3")]
     [InlineData("import \"self\" as s; 1", "circular import of self.jq @self.jq:1:1")]
     [InlineData("include \"config\"; 1", "module not found: config @main:1:1")]
     [InlineData("import \"a\" as a; a::zz", "a::zz/0 is not defined @main:1:18")]

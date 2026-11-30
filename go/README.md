@@ -40,13 +40,15 @@ for r, err := range expression.Results(input, min) {
   once. `MustParse` panics on an error. `Evaluate(expression, input, variables)` parses and evaluates.
 - `Expression.Evaluate` gives all results; `EvaluateFunc` pushes each result to a callback that
   gives false to stop; `Results` is an `iter.Seq2[Value, error]` for `range`; `Lines` evaluates each
-  value of a JSON Lines stream alone and validates host variable names once before reading.
+  value of a JSON Lines stream independently, in order, and validates host variable names once
+  before reading. `halt` ends the current value's evaluation.
 - Host variables: `map[string]Value`, names without `$` (`"root"` is `$root`), validated before
   evaluation (`*VariableError`; `ENV` is not allowed).
 - `Options`: `Resolver` (modules: `FileResolver`, `FSResolver` over an `fs.FS` such as an
   `embed.FS`), `Environment` (`$ENV` as `NAME=value` entries in order; nil is the process
   environment), `Now` and `Location` (`now` and the local zone of `localtime`, `strflocaltime`, `%z`,
-  `%Z`), `MaxDepth` (0 is 1000), `Debug` and `Stderr` handlers. The zero `Options` are the defaults.
+  `%Z`), `MaxDepth` (zero selects 1,000, negatives return a configuration error), `Debug` and
+  `Stderr` handlers. The zero `Options` are the defaults.
 - Errors are host errors only here: `*ParseError` (`Line`, `Column`, `Module`), `*Error` (the error
   `Value`), `*HaltError` (`Value`, `ExitCode`); `halt` ends normally.
 - Values: Go has no ordered JSON value, so `Value` is the engine's own (immutable, keys in insertion
