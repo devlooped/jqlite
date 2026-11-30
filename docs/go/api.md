@@ -39,7 +39,7 @@ are listed here too.
 | `Environment []string` | `$ENV` as `NAME=value` entries in order; `nil`: the process environment; empty non-nil: `{}`. |
 | `Now func() time.Time` | The source of `now`; `nil`: `time.Now`. |
 | `Location *time.Location` | The local zone of `localtime`, `strflocaltime`, `%z`, `%Z`; `nil`: `time.Local`. |
-| `MaxDepth int` | Maximum depth of jq-defined function calls; 0 (or less): 1000. Past it: `Maximum call depth exceeded`. |
+| `MaxDepth int` | Maximum depth of jq-defined function calls. Zero selects 1,000. `ParseWithOptions` rejects negatives before binding. Past the limit, the error is `Maximum call depth exceeded`. |
 | `Debug func(Value)` | Receives the values of `debug` and `debug(msg)`; `nil`: dropped. |
 | `Stderr func(Value)` | Receives the values of `stderr`; `nil`: dropped. |
 

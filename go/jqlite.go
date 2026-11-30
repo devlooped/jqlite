@@ -1,6 +1,7 @@
 package jqlite
 
 import (
+	"fmt"
 	"iter"
 	"math"
 	"os"
@@ -37,9 +38,12 @@ func ParseWithResolver(expression string, resolver Resolver) (*Expression, error
 }
 
 // ParseWithOptions parses and binds expression, loading its modules through the options' resolver,
-// into an expression to evaluate any number of times, concurrently if need be. The error is a
-// *ParseError.
+// into an expression to evaluate any number of times, concurrently if need be. A syntax or
+// binding error is a *ParseError. Negative MaxDepth is a configuration error before binding.
 func ParseWithOptions(expression string, options Options) (*Expression, error) {
+	if options.MaxDepth < 0 {
+		return nil, fmt.Errorf("MaxDepth must be nonnegative, got %d", options.MaxDepth)
+	}
 	var modules binding.ModuleSource
 	if options.Resolver != nil {
 		modules = resolverSource{options.Resolver}
@@ -57,7 +61,7 @@ func ParseWithOptions(expression string, options Options) (*Expression, error) {
 	}
 
 	e := &Expression{program: program, maxDepth: options.MaxDepth, debug: options.Debug, stderr: options.Stderr}
-	if e.maxDepth <= 0 {
+	if e.maxDepth == 0 {
 		e.maxDepth = runtime.DefaultMaxDepth
 	}
 	e.clock = timeClock{options.Now, options.Location}

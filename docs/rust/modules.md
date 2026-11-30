@@ -122,7 +122,7 @@ Errors in directives are found when the program is parsed, as `JqError::Parse`. 
 | --- | --- |
 | no resolver, or `canonical_path` returns `None` | `module not found: <path> at line L, column C` |
 | `read` returns an `Err` | the I/O error's text, then ` at line L, column C` |
-| a module imports itself, directly or through others | `circular import of <canonical path>` |
+| an `import` or `include` closes a cycle | `circular import of <canonical path>` names the already-loading target. The location identifies the containing module and the directive's keyword. |
 | a syntax or binding error in a module | its message, ` at <canonical path>, line L, column C` |
 | a data module that is not JSON | `error loading data file <canonical path>: <reason>` |
 

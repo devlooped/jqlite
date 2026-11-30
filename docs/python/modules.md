@@ -96,7 +96,7 @@ At parse time, every failure is a `jqlite.JqParseError`:
 | Cause | Message |
 | --- | --- |
 | `get_canonical_path` returns `None` or `""` | `module not found: <path>` |
-| a module imports itself, directly or not | `circular import of <identity>` |
+| an `import` or `include` closes a cycle | `circular import of <identity>` names the already-loading target. The location identifies the containing module and the directive's keyword. |
 | `get_canonical_path` or `read` raises `JqError` or `OSError` | the text of that exception |
 | a syntax or binding error inside a module | the error, with the module's identity, line and column |
 | a data module that is not a sequence of JSON values | a message naming the module |

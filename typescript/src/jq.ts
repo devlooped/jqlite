@@ -19,6 +19,7 @@ export class Jq {
    *
    * Throws a JqParseError for a syntax or binding error (an unknown function, label or module, a
    * cycle of imports), with its line and column.
+   * Throws a RangeError for a supplied maxDepth that is not a nonnegative safe integer.
    */
   static parse(expression: string, options: JqOptions = defaults): JqExpression {
     if (typeof expression !== "string") throw new TypeError("The expression must be a string.");

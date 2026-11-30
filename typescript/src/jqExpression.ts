@@ -32,8 +32,12 @@ export class JqExpression {
     private readonly program: BoundProgram,
     options: JqOptions,
   ) {
+    const maxDepth = options.maxDepth;
+    if (maxDepth !== undefined && (!Number.isSafeInteger(maxDepth) || maxDepth < 0)) {
+      throw new RangeError("maxDepth must be a nonnegative safe integer.");
+    }
+    this.maxDepth = maxDepth ?? 1000;
     this.clock = new HostClock(options.clock ?? systemClock);
-    this.maxDepth = options.maxDepth ?? 1000;
     const onDebug = options.debug;
     this.debug = onDebug === undefined ? null : (value) => onDebug(toJson(value));
     const onStderr = options.stderr;

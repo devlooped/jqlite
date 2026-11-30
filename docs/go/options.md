@@ -90,9 +90,9 @@ The directives of `strftime` and `strptime` are listed in
 ## The depth limit
 
 `MaxDepth` is the maximum number of calls of jq-defined functions (yours and those of the prelude)
-active at the same time. Zero or a negative value means the default, 1000. There is no upper bound
-other than memory. One call level takes about 1.6 to 2.5 KB, so `MaxDepth: 100000` can use
-160 to 250 MB.
+active at the same time. Zero selects the default, 1,000. `ParseWithOptions` rejects negative
+values before binding and accepts any positive `int`. One call level takes about 1.6 to 2.5 KB,
+so `MaxDepth: 100000` can use 160 to 250 MB.
 
 Past the limit, the evaluation fails with the run-time error `Maximum call depth exceeded`, which
 `try` can catch. A recursion never crashes the process: deep recursion continues on fresh

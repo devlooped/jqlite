@@ -47,7 +47,7 @@ $ cargo run -- events.jsonl
 10:05 retry failed
 ```
 
-- **One evaluation per value.** Each line is the input of its own evaluation, and nothing of one evaluation reaches the next. jqlite has no `input` or `inputs` to read further values ([spec §13](../language/spec.md#13-differences-from-jq-18)); to combine values across lines, collect the results in Rust, or build an array of the values and run one program on it.
+- **One evaluation per value.** Each line starts a fresh evaluation. The loop prints results in input order, and `halt` ends only the current value's evaluation. To combine values across lines, collect the results in Rust, or build an array of the values and run one program on it.
 - **One value per line.** `JqValue::parse` reads exactly one JSON value: a line with two values fails with `Unexpected extra JSON values`. The loop skips blank lines; decide yourself whether a bad line stops the run (as above) or is reported and skipped.
 - **Parse once.** The expression is parsed before the loop and reused for every line; parsing is the expensive part ([Evaluating](evaluate.md#parse-once-evaluate-many-times)).
 

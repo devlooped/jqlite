@@ -20,7 +20,7 @@ Each was found by running code against the port while writing its section of the
 - **TypeScript**: `JsonInput` (`typescript/src/json/jsonValueAdapter.ts:25`) does not allow an `undefined` array element, which the converter accepts and makes `null` (its comment at line 69, and the README): valid JavaScript is a type error in TypeScript.
 
 ## What to do
-- [ ] Python: type the field `Clock | None`, document `None`, test `now` and `localtime` with it.
+- [x] Python: type the field `Clock | None`, document `None`, test `now` and `localtime` with it. Implemented with `6mxx`. The public API test also checks UTC formatting with `%z` and `%Z`.
 - [ ] Java: make the comment and the code agree, by what the .NET resolvers do for the same path, with a test.
 - [ ] Go: export the two conversions to `Value`; validate the variables of `Lines` before the first read.
 - [ ] Rust: re-export `JqHandler`; add the `From` conversions or make the README exact; implement `PartialEq` (§4.2) and `Debug`; make `from_owned` crate-private or checked.

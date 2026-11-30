@@ -33,9 +33,9 @@ export interface JqOptions {
   readonly clock?: JqClock;
 
   /**
-   * The maximum number of calls of jq-defined functions active at once (spec §11), 1000 by
-   * default; beyond it, the catchable error `Maximum call depth exceeded`. No recursion, however
-   * deep, uses the JavaScript stack: the limit can be raised as far as memory allows.
+   * The maximum number of calls of jq-defined functions active at once (spec §11). Defaults to
+   * 1000 and accepts nonnegative safe integers. Zero disallows all jq-defined calls. A call past
+   * the limit raises the catchable error `Maximum call depth exceeded`.
    */
   readonly maxDepth?: number;
 

@@ -45,7 +45,7 @@ All three throw `JqError` for an uncaught error and `JqHaltError` for `halt_erro
 | `JqOptions.resolver?: JqResolver` | Resolves `import`, `include` and `modulemeta`; without one, no module exists. |
 | `JqOptions.environment?: Readonly<Record<string, string>> \| ReadonlyMap<string, string>` | The variables of `$ENV` and `env`; default `process.env` where there is one. |
 | `JqOptions.clock?: JqClock` | The clock and local zone; default the system's, from `Date`. |
-| `JqOptions.maxDepth?: number` | The most calls of jq-defined functions active at once; default `1000`. |
+| `JqOptions.maxDepth?: number` | The most calls of jq-defined functions active at once. A nonnegative safe integer, default `1000`. Other supplied values cause `Jq.parse` to throw `RangeError`. |
 | `JqOptions.debug?: (value: JsonValue) => void` | Receives the values of `debug`; default: dropped. |
 | `JqOptions.stderr?: (value: JsonValue) => void` | Receives the values of `stderr`; default: dropped. |
 | `JqClock` (*type*) | The source of `now` and of the local zone. |

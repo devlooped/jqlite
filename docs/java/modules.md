@@ -179,7 +179,7 @@ a resolver must allow calls from several threads at once.
 | no resolver | the same `module not found` error |
 | the resolver throws `IOException`, `UncheckedIOException`, `SecurityException` or `JqException` | `JqParseException` with the exception's message |
 | a syntax error in a module | `JqParseException` naming the module: `Expected ')' but found ';' at /full/path/bad.jq, line 2, column 15` |
-| a module that imports itself, directly or not | `JqParseException`: `circular import of <canonical path>` |
+| an `import` or `include` closes a cycle | `JqParseException`: `circular import of <canonical path>` names the already-loading target. The location identifies the containing module and the directive's keyword. |
 | a data module that is not a sequence of JSON values | `JqParseException` naming the module |
 
 The `line()` and `column()` of the exception are those of the directive in the main program, or of

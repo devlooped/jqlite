@@ -53,7 +53,8 @@ class Options:
     - `resolver`: resolves `import` and `include` directives and `modulemeta`; without one, no module exists.
     - `environment`: the variables of `$ENV` and `env`, in this order; None (the default) is the
       process environment, read when an evaluation first uses `$ENV`.
-    - `clock`: the source of `now` and of the local zone; the system's by default.
+    - `clock`: the source of `now` and of the local zone. Defaults to `SystemClock()`. With
+      `None`, `now` raises a catchable error and the local zone is UTC without an abbreviation.
     - `max_depth`: the maximum number of calls of jq-defined functions active at once (spec §11);
       beyond it, the catchable error `Maximum call depth exceeded`. An `int` from 0 to
       `MAX_DEPTH` (100,000); any other value raises `ValueError` when the options are created.
@@ -64,7 +65,7 @@ class Options:
 
     resolver: Resolver | None = None
     environment: Mapping[str, str] | None = None
-    clock: Clock = SystemClock()
+    clock: Clock | None = SystemClock()
     max_depth: int = 1000
     debug: Callable[[Any], None] | None = None
     stderr: Callable[[Any], None] | None = None

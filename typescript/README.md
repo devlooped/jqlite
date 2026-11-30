@@ -81,7 +81,7 @@ Options (`JqOptions`), read when the expression is parsed:
 | `resolver` | a `JqResolver` (`getCanonicalPath(path, kind, metadata, fromPath)`, `open(canonicalPath)`) for `import`, `include` and `modulemeta`. `JqFileResolver` (files, relative to the importing module) is in `@devlooped/jqlite/node` |
 | `environment` | the object of `$ENV`, a plain object or a `Map`; default: `process.env` where there is one |
 | `clock` | `now()`, `offset(seconds)` and optionally `abbreviation(seconds)`; default: the system clock and zone, from `Date`, without abbreviations (`%Z` prints the offset) |
-| `maxDepth` | the call depth limit of §11, default 1,000 |
+| `maxDepth` | a nonnegative safe integer, default 1,000. Zero disallows jqlite-defined calls. Invalid values throw `RangeError` |
 | `debug`, `stderr` | receive the values of `debug` and `stderr`; default: dropped |
 
 Host variables are given per evaluation, by name without `$`, as a plain object or a `Map`; a
@@ -139,7 +139,7 @@ emit)` with one function per construct, as a trampoline:
   stack, an array on the heap; `return signal` is `ret(signal)`.
 
 Function calls, generators feeding generators, nesting and long sequences therefore cost heap,
-not stack. **What it guarantees: any `MaxDepth`**, as far as memory allows. The tests run
+not stack. The interpreter supports the full `maxDepth` range as far as memory allows. The tests run
 recursions to exactly `MaxDepth` for 1,000, 5,000, 20,000 and 200,000 (and 1,000,000 through the
 API) on Node's default stack, and on worker threads with stacks of 512 KB and 1 MB (the reference's 256 KB is too small for Node
 24.22 on Linux to load a worker's first ES module); past the

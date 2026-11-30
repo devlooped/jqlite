@@ -107,6 +107,24 @@ test("options maxDepth limits recursion", () => {
   assert.equal(thrown(JqError, () => expression.evaluate(10)).message, "Maximum call depth exceeded");
 });
 
+test("options maxDepth accepts zero and the portable endpoints", () => {
+  const program = "def f: if . == 0 then 0 else . - 1 | f end; try f catch .";
+  const exceeded = "Maximum call depth exceeded";
+  for (const [maxDepth, atZero, atOne] of [[0, exceeded, exceeded], [1, 0, exceeded], [100_000, 0, 0]] as const) {
+    const expression = Jq.parse(program, { maxDepth });
+    assert.deepEqual(expression.evaluate(0), [atZero]);
+    assert.deepEqual(expression.evaluate(1), [atOne]);
+  }
+});
+
+test("JavaScript callers also get a RangeError for invalid maxDepth options", () => {
+  for (const maxDepth of [-1, 1.5, NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1, null, "1000", true]) {
+    const options = { maxDepth };
+    assert.throws(() => Reflect.apply(Jq.parse, Jq, [".", options]), RangeError);
+    assert.throws(() => Reflect.construct(JqExpression, [null, options]), RangeError);
+  }
+});
+
 test("parse errors have a position", () => {
   const cases: [string, string, number, number][] = [
     ["1 +", "Unexpected end of program at line 1, column 4", 1, 4],

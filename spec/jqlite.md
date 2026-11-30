@@ -1108,7 +1108,8 @@ Examples: `"abc" | [match(""; "g")] | length` → `4`; `"abc" | gsub(""; "-")` �
 
 A port MAY leave out the whole group: `import`, `include`, `module` and `modulemeta/0`. A port without it rejects those keywords with a syntax error and does not list `modulemeta/0`.
 
-- **Resolution** is the host's, as two operations: *resolve* maps (the directive's path, kind `code` or `data`, the directive's metadata object, the identity of the importing module or of the main program) to a module identity; *read* maps an identity to its text. A path that resolves to nothing is the binding error `module not found: <path>`. Within one binding of a program a module is read and bound once per identity, however many directives name it. A module that imports itself, directly or through others, is the binding error `circular import of <identity>`.
+- **Resolution** is the host's, as two operations: *resolve* maps (the directive's path, kind `code` or `data`, the directive's metadata object, the identity of the importing module or of the main program) to a module identity; *read* maps an identity to its text. A path that resolves to nothing is the binding error `module not found: <path>`. Within one binding of a program a module is read and bound once per identity, however many directives name it.
+- **Cycles.** A directive that resolves to an already-loading module is the binding error `circular import of <identity>`, naming the already-loading target. Report the identity of the module containing the directive and the line and column of the `import` or `include` keyword that closes the cycle. For a direct self-import both identities are the same.
 - **Errors in modules.** A syntax or binding error inside a module is reported with the module's identity and its line and column. A data module that is not a sequence of JSON values is a binding error naming the module (text implementation-defined).
 - **Code modules** consist of `ModuleBody` (§3.2). A module sees the builtins, its own imports and its own top-level definitions, nothing of the importer (an unbound `$name` in it is a host variable, §7.5). It exports only the definitions written at its top level: not those nested in function bodies, and not those it got from its own `include` or `import` (`incb` = `include "b"; def k: f;` exports `k/0` only: `import "incb" as x; x::f` is `x::f/0 is not defined`).
 - `import "p" as name;` defines `name::f/n` for every export `f/n` of `p`, at the directive (§7.7); `name` may itself contain `::` (`import "a" as x::y; x::y::f`). `include "p";` makes them callable unqualified, as if defined at that point (later definitions shadow earlier ones). Re-importing under the same alias: the later import wins.
@@ -1281,6 +1282,7 @@ All runtime errors, including `depth`, are ordinary `Error` signals: `try` catch
 | Regex groups open at once | 100 | the same error |
 | Regex capturing groups | 1000 | the same error |
 
+- The portable values for `MaxDepth` are the integers from 1 through 100,000 inclusive. Hosts MUST support the entire range and default to 1,000. A host may document zero or higher finite integers as extensions. If zero is used as the limit, the first jqlite-defined call exceeds it. A host may instead document zero as the sentinel for the default.
 - There are no tail calls: every call of a jqlite function counts while it is active, however it is called. Natives marked *loop* in §9 do not count their iterations.
 - A single call (§7.7) is active until it has given its output, or ended without one: the output is consumed after the call. The depth of a recursion made of single calls is therefore the depth of the recursion: `def fib: if . < 2 then . else (. - 1 | fib) + (. - 2 | fib) end; 25 | fib` is 25 calls deep. Any other call stays active while its outputs are consumed downstream, as in the push model, so there the depth counts the calls nested along the current output: `def f: ., (. + 1 | f)` grows the depth with each output, and two such calls joined by an operator nest (`def g: if . < 2 then ., empty else (. - 1 | g) + (. - 2 | g) end; 15 | g` exceeds the default limit).
 - Programs whose result depends on the exact depth at which the limit triggers are not portable; the corpus uses depths far from it.
@@ -1295,12 +1297,12 @@ What the engine needs from its host and gives back (names are the reference's, `
 | In | Meaning |
 | --- | --- |
 | program text | parsed and bound once; reusable and safe to evaluate concurrently with different inputs and variables |
-| input value | converted from the host representation (§4.1 replacement for strings); an evaluation has exactly one. A host API that takes several values (a JSON Lines stream, for example) runs one evaluation on each value, alone: nothing of one evaluation reaches the next |
+| input value | converted from the host representation (§4.1 replacement for strings). An evaluation has exactly one input value |
 | host variables | a map `name → value`; names are identifiers without `$` (`[A-Za-z_][A-Za-z0-9_]*`), `ENV` is not allowed; invalid names are rejected before evaluation |
 | `Environment` | the map for `$ENV` (string → string; object key order as the host gives it); default: the process environment |
-| clock (`TimeProvider`) | optional: `now`, and the local zone (`offset(t)`, optional abbreviation) of `localtime`, `strflocaltime`, `%Z`, `%z`. Without one, `now` is the error `now/0 requires a host clock` and the local zone is UTC with no abbreviation (`localtime` = `gmtime`; `strflocaltime` prints `%z` `+0000` and `%Z` `+00`) |
+| clock (`TimeProvider`) | supplies `now` and the local zone (`offset(t)`, optional abbreviation) of `localtime`, `strflocaltime`, `%Z`, `%z`. The public API may expose an explicit no-clock setting. When the engine receives no clock, `now` raises the catchable error `now/0 requires a host clock` and the local zone is UTC with no abbreviation (`localtime` equals `gmtime`, and `strflocaltime` prints `%z` as `+0000` and `%Z` as `+00`) |
 | `Resolver` | module resolution (§9.11), optional: *resolve* (path, kind, metadata, importer's identity → identity) and *read* (identity → text) |
-| `MaxDepth` | §11 |
+| `MaxDepth` | call depth limit (§11). Reject negative, fractional and non-finite values as host configuration errors wherever those values can be supplied |
 | `Debug`, `Stderr` | optional handlers: the value `debug` gives (each message of `debug/1`) / the value `stderr` gives; without one, the value is dropped |
 
 | Out | Meaning |
@@ -1310,6 +1312,12 @@ What the engine needs from its host and gives back (names are the reference's, `
 | `Error(v)` | uncaught error, message per §10.1 |
 | `Halt(v?, code)` | `halt` (no value, code 0) or `halt_error` (the value and code) |
 | syntax/binding error | message, line, column |
+
+A host may provide helpers that take a sequence of values. Availability, synchronous or
+asynchronous interfaces, and any text decoding (for example, reading JSON Lines) are host API
+choices. Each value starts a fresh evaluation, and outputs are emitted in input order. Bare
+`halt` ends only the current value's evaluation. A host loop that evaluates a parsed expression
+once per input follows the same rules.
 
 ## 13. Differences from jq 1.8
 

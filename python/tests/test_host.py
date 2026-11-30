@@ -61,6 +61,13 @@ class BoundaryTests(unittest.TestCase):
         options = jqlite.Options(clock=FixedClock(0.0, 3600, "CET"))
         self.assertEqual(["CET +0100"], jqlite.parse('0 | strflocaltime("%Z %z")', options).evaluate(None))
 
+    def test_options_without_a_clock_use_utc(self) -> None:
+        expression = jqlite.parse(
+            '(try now catch .), (localtime == gmtime), strflocaltime("%z %Z")',
+            jqlite.Options(clock=None),
+        )
+        self.assertEqual(["now/0 requires a host clock", True, "+0000 +00"], expression.evaluate(1425599507))
+
     def test_the_system_clock_follows_the_local_zone(self) -> None:
         clock = jqlite.SystemClock()
         self.assertIsInstance(clock.offset(1435708800.0), int)
@@ -481,7 +488,7 @@ class DepthTests(unittest.TestCase):
     def test_the_last_call_below_max_depth_succeeds_and_the_next_fails(self) -> None:
         for program, max_depth, deepest, output in [(TAIL, 1000, 999, 0), (NON_TAIL, 1000, 999, 999), (NOT_SINGLE, 1000, 999, 999),
                                                     (TAIL, 3000, 2999, 0), (NON_TAIL, 3000, 2999, 2999), (NOT_SINGLE, 3000, 2999, 2999)]:
-            expression = jqlite.parse(program, jqlite.Options(max_depth=max_depth))
+            expression = jqlite.parse(program) if max_depth == 1000 else jqlite.parse(program, jqlite.Options(max_depth=max_depth))
             for small in (False, True):
                 with self.subTest(program=program, max_depth=max_depth, small=small):
                     def run(n: int) -> object:
@@ -497,11 +504,17 @@ class DepthTests(unittest.TestCase):
     def test_the_largest_max_depth_is_honoured_and_a_larger_one_rejected(self) -> None:
         expression = jqlite.parse(NON_TAIL, jqlite.Options(max_depth=100_000))
         self.assertEqual([99_999], on_small_stack(None, lambda: expression.evaluate(99_999), 256 * 1024))  # type: ignore[arg-type]
-        for wrong in (100_001, -1, True, 1.5, "10", None):
+        for wrong in (100_001, -1, True, 1.5, float("nan"), float("inf"), float("-inf"), "10", None):
             with self.subTest(max_depth=wrong), self.assertRaises(ValueError) as raised:
                 jqlite.Options(max_depth=wrong)  # type: ignore[arg-type]
             self.assertEqual(f"max_depth must be an int from 0 to 100000, not {wrong!r}", str(raised.exception))
         self.assertEqual(["Maximum call depth exceeded"], jqlite.parse("def f: f; try f catch .", jqlite.Options(max_depth=0)).evaluate(None))
+
+    def test_max_depth_at_the_portable_minimum(self) -> None:
+        program = "def f: if . == 0 then 0 else . - 1 | f end; try f catch ."
+        expression = jqlite.parse(program, jqlite.Options(max_depth=1))
+        self.assertEqual([0], expression.evaluate(0))
+        self.assertEqual(["Maximum call depth exceeded"], expression.evaluate(1))
 
 
 class RecursionLimitTests(unittest.TestCase):

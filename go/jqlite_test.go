@@ -131,6 +131,30 @@ func TestOptionsMaxDepthLimitsRecursion(t *testing.T) {
 	}
 }
 
+func TestOptionsMaxDepthZeroAndPortableEndpoints(t *testing.T) {
+	const program = "def f: if . == 0 then 0 else . - 1 | f end; try f catch ."
+	for _, c := range []struct {
+		depth         int
+		fits, exceeds string
+	}{
+		{0, "999", "1000"},
+		{1, "0", "1"},
+	} {
+		expression := parse(t, program, jqlite.Options{MaxDepth: c.depth})
+		same(t, []string{"0"}, evaluate(t, expression, c.fits, nil))
+		same(t, []string{`"Maximum call depth exceeded"`}, evaluate(t, expression, c.exceeds, nil))
+	}
+	expression := parse(t, program, jqlite.Options{MaxDepth: 100_000})
+	same(t, []string{"0"}, evaluate(t, expression, "1", nil))
+}
+
+func TestOptionsMaxDepthRejectsNegativesBeforeBinding(t *testing.T) {
+	expression, err := jqlite.ParseWithOptions("[", jqlite.Options{MaxDepth: -1})
+	if expression != nil || err == nil || err.Error() != "MaxDepth must be nonnegative, got -1" {
+		t.Fatalf("expected a configuration error, got %v, %v", expression, err)
+	}
+}
+
 func TestParseErrorsHaveAPosition(t *testing.T) {
 	for _, c := range []struct {
 		expression, message string

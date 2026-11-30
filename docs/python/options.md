@@ -20,7 +20,7 @@ print(expression.evaluate(None))  # ['test']
 | --- | --- | --- | --- |
 | `resolver` | `Resolver` or `None` | `None` | finds the modules of `import`, `include` and `modulemeta`; without one, no module exists ([Modules](modules.md)) |
 | `environment` | `Mapping[str, str]` or `None` | `None` | the variables of `$ENV` and `env`; `None` is the process environment |
-| `clock` | `Clock` | `SystemClock()` | `now` and the local time zone |
+| `clock` | `Clock` or `None` | `SystemClock()` | `now` and the local time zone |
 | `max_depth` | `int`, 0 to 100,000 | `1000` | the most calls of jq functions active at once |
 | `debug` | callable or `None` | `None` | receives the values of `debug`; `None` drops them |
 | `stderr` | callable or `None` | `None` | receives the values of `stderr`; `None` drops them |
@@ -73,7 +73,9 @@ print(jqlite.parse(program, options).evaluate(None))
 # [1425599507, '2015-03-05T20:51:47 -0300 -03']
 ```
 
-`clock=None` is accepted at run time, although the type annotation does not list it. It is the "no clock" host of the spec: `now` is the error `now/0 requires a host clock`, and the local zone is UTC (`strflocaltime` prints `%z` as `+0000` and `%Z` as `+00`).
+Use `Options(clock=None)` to evaluate without a clock. `now` raises the catchable error
+`now/0 requires a host clock`. The local zone is UTC, so `localtime` agrees with `gmtime`
+and `strflocaltime` prints `%z` as `+0000` and `%Z` as `+00`.
 
 ## The depth limit
 

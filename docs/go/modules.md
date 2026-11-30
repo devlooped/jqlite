@@ -193,7 +193,7 @@ evaluations, possibly from several goroutines at once, a resolver must be safe f
 | `CanonicalPath` returns `""` | `module not found: <path>` |
 | `CanonicalPath` or `Open` returns an error, or reading fails | the error's text is the message |
 | a syntax or binding error inside a module | the message names the module: `... at <canonical path>, line L, column C` |
-| a module that imports itself, directly or not | `circular import of <canonical path>` |
+| an `import` or `include` closes a cycle | `circular import of <canonical path>` names the already-loading target. The location identifies the containing module and the directive's keyword. |
 
 When parsing, these are a `*jqlite.ParseError` (its `Module` field names the module of an error
 inside one). In `modulemeta`, they are run-time errors: `try ("nosuch" | modulemeta) catch .`
