@@ -41,8 +41,41 @@ impl From<f64> for JqValue {
     }
 }
 
+impl From<f32> for JqValue {
+    fn from(value: f32) -> JqValue {
+        JqValue::Number(f64::from(value))
+    }
+}
+
 impl From<i32> for JqValue {
     fn from(value: i32) -> JqValue {
+        JqValue::Number(value as f64)
+    }
+}
+
+/// Large integers may round to the nearest representable `f64`.
+impl From<i64> for JqValue {
+    fn from(value: i64) -> JqValue {
+        JqValue::Number(value as f64)
+    }
+}
+
+impl From<u32> for JqValue {
+    fn from(value: u32) -> JqValue {
+        JqValue::Number(f64::from(value))
+    }
+}
+
+/// Large integers may round to the nearest representable `f64`.
+impl From<u64> for JqValue {
+    fn from(value: u64) -> JqValue {
+        JqValue::Number(value as f64)
+    }
+}
+
+/// Large integers may round to the nearest representable `f64`.
+impl From<usize> for JqValue {
+    fn from(value: usize) -> JqValue {
         JqValue::Number(value as f64)
     }
 }

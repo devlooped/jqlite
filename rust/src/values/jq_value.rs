@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use super::jq_array::JqArray;
 use super::jq_object::JqObject;
-use super::value_text;
+use super::{value_ops, value_text};
 
 /// The kinds of jqlite values, declared in their sort order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -143,6 +143,13 @@ impl JqValue {
 impl fmt::Display for JqValue {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&value_text::to_json(self))
+    }
+}
+
+/// jqlite equality (spec §4.2). NaN is never equal, and object key order is ignored.
+impl PartialEq for JqValue {
+    fn eq(&self, other: &Self) -> bool {
+        value_ops::are_equal(self, other)
     }
 }
 

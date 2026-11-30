@@ -98,7 +98,8 @@ Jq.parse("include \"greet\"; greet", resolver).evaluate(JqValue.fromString("worl
 ```
 
 The resource name is the prefix, a slash and the path, plus `.jq` (code) or `.json` (data) unless
-the path already ends with it. A directive in a module is relative to that module's directory:
+the path already ends with the suffix for that kind. The suffix check is case-sensitive. A
+directive in a module is relative to that module's directory:
 `include "sub/helper"` in `myapp/filters/greet.jq` is `myapp/filters/sub/helper.jq`. The prefix
 is slash-separated, without a final slash, and may be empty.
 

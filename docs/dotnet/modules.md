@@ -72,8 +72,9 @@ that time. `Jq.Parse(expression, resolver)` is a shortcut for
 
 [JqResourceResolver](xref:JQLite.JqResourceResolver) reads the embedded resources of an assembly.
 A resource name is the prefix, a dot, then the path with `/` and `\` turned into dots, then `.jq`
-or `.json` unless the path already ends with it. A directive in a module is relative to that
-module's name without its last segment.
+(code) or `.json` (data) if the path lacks the suffix for that kind. The suffix check is ordinal
+and case-insensitive. Resource lookup uses the resulting name as written. A directive in a module
+is relative to that module's name without its last segment.
 
 ```xml
 <ItemGroup>

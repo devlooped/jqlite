@@ -28,7 +28,7 @@ are listed here too.
 | `func (e *Expression) Evaluate(input Value, variables map[string]Value) ([]Value, error)` | All results; on an error, `nil` results and a `*Error`, `*HaltError` or `*VariableError`. |
 | `func (e *Expression) EvaluateFunc(input Value, variables map[string]Value, onResult func(Value) bool) error` | Gives each result to `onResult` as it is produced; `onResult` returns `false` to stop (not an error). |
 | `func (e *Expression) Results(input Value, variables map[string]Value) iter.Seq2[Value, error]` | The results for `range`, each with a `nil` error, then `Null` with an error if one ends the evaluation; `break` stops it. |
-| `func (e *Expression) Lines(r io.Reader, variables map[string]Value) iter.Seq2[Value, error]` | Evaluates each value of a JSON Lines stream alone; blank lines are skipped; the first error ends the sequence. |
+| `func (e *Expression) Lines(r io.Reader, variables map[string]Value) iter.Seq2[Value, error]` | Evaluates each JSON Lines value alone. Validates variable names before reading, skips blank lines and ends on the first error. |
 
 ## Options
 
@@ -97,6 +97,8 @@ are listed here too.
 | `func String(s string) Value` | A string; ill-formed UTF-8 becomes U+FFFD. |
 | `func NewArray(items ...Value) Value` | An array of the items (copied). |
 | `func NewObject(members ...Member) Value` | An object in the members' order; a repeated key keeps its first position and its last value. |
+| `func FromArray(array *Array) Value` | Wraps an array without copying. Nil and zero arrays become the empty array. |
+| `func FromObject(object *Object) Value` | Wraps an object without copying. Nil and zero objects become the empty object. |
 | `func ParseJSON(text string) (Value, error)` | Reads exactly one JSON value (NaN and Infinity accepted); the error has jq's message. |
 | `func ToJSON(v Value) string` | Compact canonical JSON text; NaN as `null`, infinities as `±1.7976931348623157e+308`. |
 | `func FromAny(v any) (Value, error)` | Converts nil, bools, numbers, strings, `json.Number`, slices, string-keyed maps (keys sorted), pointers. |
@@ -125,11 +127,10 @@ are listed here too.
 | `func (o *Object) ContainsKey(key string) bool` | Whether `key` is present. |
 | `func (o *Object) IndexOf(key string) int` | The position of `key` in insertion order, or -1. |
 | `func (o *Object) SortedKeys() []string` | The keys in code point order, as jq's `keys`. |
-| `func (o *Object) Set(key string, value Value) *Object` | A copy with `key` set: an existing key keeps its position, a new one goes last. |
+| `func (o *Object) Set(key string, value Value) *Object` | A copy with `key` set. Ill-formed UTF-8 becomes U+FFFD. An existing key keeps its position and a new one goes last. |
 | `func (o *Object) Remove(key string) *Object` | A copy without `key`. |
 | `func (o *Object) Merge(other *Object) *Object` | jq's `+` on objects: the keys of `other` win. |
 
 > [!NOTE]
-> No exported function makes a `Value` of an `*Array` or `*Object`, so the results of `Append`,
-> `Set` and the other copying methods cannot be passed back to an evaluation. Build inputs with
-> `NewArray`, `NewObject`, `ParseJSON` or `FromAny`.
+> Use `FromArray` and `FromObject` to pass the results of `Append`, `Set` and other container
+> methods back to an evaluation.

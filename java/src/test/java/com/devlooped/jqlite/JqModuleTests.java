@@ -8,6 +8,7 @@ import com.devlooped.jqlite.values.JqValue;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -121,6 +122,22 @@ class JqModuleTests {
     void resourceResolverFindsEmbeddedModules() {
         JqResourceResolver resolver = new JqResourceResolver(JqModuleTests.class.getClassLoader(), "com/devlooped/jqlite/modules");
         assertEquals(List.of("\"hello world!\""), run("include \"greet\"; greet", resolver, "\"world\""));
+    }
+
+    @Test
+    void resourceResolverUsesTheCaseSensitiveSuffixForTheModuleKind() {
+        ClassLoader loader = new ClassLoader() {
+            @Override
+            public URL getResource(String name) {
+                return JqModuleTests.class.getResource("modules/greet.jq");
+            }
+        };
+        JqResourceResolver resolver = new JqResourceResolver(loader, "modules");
+        assertEquals("modules/x.jq", resolver.getCanonicalPath("x", JqModuleKind.CODE, null, null));
+        assertEquals("modules/x.jq", resolver.getCanonicalPath("x.jq", JqModuleKind.CODE, null, null));
+        assertEquals("modules/x.json.jq", resolver.getCanonicalPath("x.json", JqModuleKind.CODE, null, null));
+        assertEquals("modules/x.JQ.jq", resolver.getCanonicalPath("x.JQ", JqModuleKind.CODE, null, null));
+        assertEquals("modules/x.jq.json", resolver.getCanonicalPath("x.jq", JqModuleKind.DATA, null, null));
     }
 
     @Test

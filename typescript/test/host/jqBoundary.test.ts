@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Jq, type JqClock, JqError, JqExpression, JqHaltError, JqParseError, type JsonValue } from "../../src/index.js";
+import { Jq, type JqClock, JqError, JqExpression, JqHaltError, JqParseError, type JsonInput, type JsonValue } from "../../src/index.js";
 
 function texts(results: JsonValue[]): string[] {
   return results.map((result) => JSON.stringify(result));
@@ -218,7 +218,8 @@ test("values cross the boundary", () => {
   assert.deepEqual(Jq.evaluate("keys", { "\udc00": 1 }), [["�"]]);
   assert.deepEqual(Jq.evaluate("[keys, .[]]", { "\udc00x": 1, "\udc01x": 2 }), [[["�x"], 2]]);
   // What is not JSON: a property without a value is left out, and null in an array.
-  assert.deepEqual(Jq.evaluate(".", { a: undefined, b: [undefined, 1] } as never), [{ b: [null, 1] }]);
+  const input = { a: undefined, b: [undefined, [1, undefined]] } as const satisfies JsonInput;
+  assert.deepEqual(Jq.evaluate(".", input), [{ b: [null, [1, null]] }]);
   assert.throws(() => Jq.evaluate(".", { a: 1n } as never), TypeError);
   assert.throws(() => Jq.evaluate(".", (() => 1) as never), TypeError);
   // A key that would be the prototype is an ordinary key.

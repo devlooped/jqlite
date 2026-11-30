@@ -9,11 +9,11 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * A {@link JqResolver} over the resources of a class loader. A resource name is the {@link #prefix},
- * a slash and the path, plus {@code .jq} (code) or {@code .json} (data) unless the path ends with
- * one; a directive in a module is relative to that module's directory. With the prefix
- * {@code myapp/filters}, {@code include "utils"} is {@code myapp/filters/utils.jq}, and
- * {@code include "sub/helper"} in it is {@code myapp/filters/sub/helper.jq}. Safe to use from several
- * threads.
+ * a slash and the path, plus {@code .jq} (code) or {@code .json} (data) if the path lacks the suffix
+ * for that kind. The suffix check is case-sensitive. A directive in a module is relative to that
+ * module's directory. With the prefix {@code myapp/filters}, {@code include "utils"} is
+ * {@code myapp/filters/utils.jq}, and {@code include "sub/helper"} in it is
+ * {@code myapp/filters/sub/helper.jq}. Safe to use from several threads.
  */
 public class JqResourceResolver extends JqResolver {
     private final ClassLoader loader;

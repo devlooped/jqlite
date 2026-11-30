@@ -6,7 +6,7 @@ mod support;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use jqlite::{FixedOffsetClock, JqClock, JqError, JqExpression, JqFileResolver, JqModuleKind, JqOptions, JqResolver, JqValue};
+use jqlite::{FixedOffsetClock, JqArray, JqClock, JqError, JqExpression, JqFileResolver, JqHandler, JqModuleKind, JqObject, JqOptions, JqResolver, JqValue};
 
 fn json(text: &str) -> JqValue {
     JqValue::parse(text).unwrap_or_else(|error| panic!("{text}: {error}"))
@@ -32,6 +32,78 @@ fn an_expression_is_send_and_sync() {
     check::<JqValue>();
     check::<JqOptions>();
     check::<JqError>();
+}
+
+#[test]
+fn public_numeric_conversions_use_double_precision() {
+    assert_eq!(JqValue::from(-42_i64), JqValue::Number(-42.0));
+    assert_eq!(JqValue::from(u32::MAX), JqValue::Number(4_294_967_295.0));
+    assert_eq!(JqValue::from(9_007_199_254_740_993_u64), JqValue::Number(9_007_199_254_740_992.0));
+    assert_eq!(JqValue::from(42_usize), JqValue::Number(42.0));
+    assert_eq!(JqValue::from(0.1_f32), JqValue::Number(f64::from(0.1_f32)));
+}
+
+#[test]
+fn owned_entries_keep_first_positions_and_last_values() {
+    for count in [2_usize, 20] {
+        let mut entries: Vec<_> = (0..count).map(|i| (Arc::new(i.to_string()), JqValue::from(i))).collect();
+        let first_key = entries[0].0.clone();
+        entries.push((Arc::new("0".to_owned()), JqValue::from(42)));
+        let object = JqObject::from_owned(entries.clone());
+        assert_eq!(object, JqObject::from_entries(entries));
+        assert_eq!(object.count(), count);
+        assert!(Arc::ptr_eq(object.key_at(0), &first_key));
+        assert_eq!(object.value_at(0), &JqValue::from(42));
+        assert_eq!(object.key_at(1).as_str(), "1");
+    }
+}
+
+#[test]
+fn value_and_container_equality_follow_jqlite() {
+    let a = json(r#"{"b":[0],"a":1}"#);
+    let b = json(r#"{"a":1,"b":[-0]}"#);
+    assert_eq!(a, b);
+    assert_eq!(a.as_object(), b.as_object());
+    assert_eq!(format!("{:?}", a.as_object()), r#"{"b":[0],"a":1}"#);
+
+    let nan = JqValue::Number(f64::NAN);
+    assert_ne!(nan, nan);
+    let array = JqArray::from_owned(vec![nan.clone()]);
+    assert_ne!(array, array);
+    assert_eq!(format!("{array:?}"), "[null]");
+    let object = JqObject::empty().set(Arc::new("x".to_owned()), nan);
+    assert_ne!(object, object);
+}
+
+#[test]
+fn container_comparison_and_debug_handle_deep_values() {
+    fn nested(mut value: JqValue) -> JqArray {
+        let key = Arc::new("x".to_owned());
+        for _ in 0..3_000 {
+            let object = JqObject::empty().set(key.clone(), value);
+            value = JqValue::from(vec![JqValue::from(object)]);
+        }
+        value.as_array().clone()
+    }
+
+    let a = nested(JqValue::Null);
+    assert_eq!(a, nested(JqValue::Null));
+    assert_ne!(a, nested(JqValue::True));
+    assert_eq!(format!("{a:?}"), format!("{}null{}", r#"[{"x":"#.repeat(3_000), "}]".repeat(3_000)));
+}
+
+#[test]
+fn expression_debug_summarizes_without_host_values_or_handlers() {
+    let handler: JqHandler = Arc::new(|_| {});
+    let options = JqOptions {
+        environment: Some(vec![("KEY".to_owned(), "private-value".to_owned())]),
+        max_depth: 123,
+        debug: Some(handler.clone()),
+        stderr: Some(handler),
+        ..JqOptions::default()
+    };
+    let expression = jqlite::parse_with(".", &options).expect("the expression parses");
+    assert_eq!(format!("{expression:?}"), "JqExpression { max_depth: 123, .. }");
 }
 
 #[test]
@@ -402,7 +474,7 @@ fn module_errors_name_the_module() {
         }
         other => panic!("a parse error is expected, not {:?}", other.map(|_| "an expression")),
     }
-    let error = jqlite::parse_with("import \"nope\" as n; 1", &options).err().expect("the module is missing");
+    let error = jqlite::parse_with("import \"nope\" as n; 1", &options).expect_err("the module is missing");
     assert_eq!(error.message(), "module not found: nope at line 1, column 1");
 }
 
@@ -455,6 +527,6 @@ fn a_resolver_of_the_host_gives_the_modules() {
     assert_eq!(texts(&expression.evaluate(JqValue::Null).expect("it evaluates")), ["[42,[1,2,[3]],[1,2,[3]]]"]);
     assert_eq!(*memory.asked.lock().expect("the lock is taken"), ["m Code - -", "n Code {\"x\":1} mem:m", "d Data - -"]);
     // An I/O error of the resolver is the binding error.
-    let error = jqlite::parse_with("import \"locked\" as l; 1", &options).err().expect("the module cannot be read");
+    let error = jqlite::parse_with("import \"locked\" as l; 1", &options).expect_err("the module cannot be read");
     assert_eq!(error.message(), "the module cannot be read at line 1, column 1");
 }

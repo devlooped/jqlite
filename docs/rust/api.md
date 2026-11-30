@@ -16,7 +16,7 @@ The public API of the crate `jqlite` is what the crate root re-exports. The modu
 
 ## The parsed expression
 
-`pub struct JqExpression`: `Clone` (cheap, the program is shared), `Send`, `Sync`.
+`pub struct JqExpression`: `Clone` (cheap, the program is shared), `Debug` (a summary with the depth limit), `Send`, `Sync`.
 
 | Signature | Description |
 | --- | --- |
@@ -37,7 +37,7 @@ The public API of the crate `jqlite` is what the crate root re-exports. The modu
 | `pub debug: Option<JqHandler>` | Receives the values of `debug` and `debug(msgs)`. Default `None`: dropped. |
 | `pub stderr: Option<JqHandler>` | Receives the values of `stderr`. Default `None`: dropped. |
 
-`JqHandler` is `Arc<dyn Fn(&JqValue) + Send + Sync>`. The alias itself is not exported: write the type out, or pass `Some(Arc::new(|value: &JqValue| ...))`.
+`jqlite::JqHandler` is `Arc<dyn Fn(&JqValue) + Send + Sync>`.
 
 | Item | Description |
 | --- | --- |
@@ -76,7 +76,7 @@ The public API of the crate `jqlite` is what the crate root re-exports. The modu
 
 ## Values
 
-`pub enum JqValue { Null, False, True, Number(f64), String(JqString), Array(JqArray), Object(JqObject) }`: `Clone` (cheap), `Default` (`Null`), `Display` and `Debug` (canonical JSON), `FromStr` (`JqValue::parse`), `Send`, `Sync`. No `PartialEq`.
+`pub enum JqValue { Null, False, True, Number(f64), String(JqString), Array(JqArray), Object(JqObject) }`: `Clone` (cheap), `Default` (`Null`), `Display` and `Debug` (canonical JSON), `FromStr` (`JqValue::parse`), `PartialEq`, `Send`, `Sync`. Equality follows [spec §4.2](../language/spec.md#42-equality). Object key order is ignored and NaN never equals itself.
 
 | Signature | Description |
 | --- | --- |
@@ -96,14 +96,14 @@ The public API of the crate `jqlite` is what the crate root re-exports. The modu
 | `pub fn as_array(&self) -> &JqArray` | The array; panics on another kind. |
 | `pub fn as_object(&self) -> &JqObject` | The object; panics on another kind. |
 
-Conversions into `JqValue`: `From<bool>`, `From<f64>`, `From<i32>`, `From<&str>`, `From<String>`, `From<Vec<JqValue>>`, `From<JqArray>`, `From<JqObject>`, `From<Option<T>>` where `T: Into<JqValue>` (`None` is `Null`), and `FromIterator<(K, V)>` where `K: Into<String>, V: Into<JqValue>` (an object in that order; a repeated key keeps its first position and last value).
+Conversions into `JqValue`: `From<bool>`, `From<f32>`, `From<f64>`, `From<i32>`, `From<i64>`, `From<u32>`, `From<u64>`, `From<usize>`, `From<&str>`, `From<String>`, `From<Vec<JqValue>>`, `From<JqArray>`, `From<JqObject>`, `From<Option<T>>` where `T: Into<JqValue>` (`None` is `Null`), and `FromIterator<(K, V)>` where `K: Into<String>, V: Into<JqValue>` (an object in that order; a repeated key keeps its first position and last value). Large integers may round to the nearest representable `f64`.
 
 | Item | Description |
 | --- | --- |
 | `pub type JqString = Arc<String>` | The text of a string value or of an object key. |
 | `pub enum JqKind { Null, False, True, Number, String, Array, Object }` | The kinds, declared in jq's sort order. `Clone`, `Copy`, `Debug`, `PartialEq`, `Eq`, `PartialOrd`, `Ord`, `Hash`. |
 
-`pub struct JqArray`: `Clone` (cheap), `Default` (empty); `&JqArray` is `IntoIterator<Item = &JqValue>`.
+`pub struct JqArray`: `Clone` (cheap), `Default` (empty), `Debug` (canonical JSON), `PartialEq` (jqlite equality). `&JqArray` is `IntoIterator<Item = &JqValue>`.
 
 | Signature | Description |
 | --- | --- |
@@ -123,13 +123,13 @@ Conversions into `JqValue`: `From<bool>`, `From<f64>`, `From<i32>`, `From<&str>`
 | `pub fn slice(self, from: usize, to: usize) -> JqArray` | The elements `from..to`; panics unless `from <= to <= count`. |
 | `pub fn set_item(self, index: usize, value: JqValue) -> JqArray` | The array with `value` at `index`, padded with nulls past the end. |
 
-`pub struct JqObject`: `Clone` (cheap), `Default` (empty). Keys keep their insertion order.
+`pub struct JqObject`: `Clone` (cheap), `Default` (empty), `Debug` (canonical JSON), `PartialEq` (jqlite equality). Keys keep their insertion order.
 
 | Signature | Description |
 | --- | --- |
 | `pub fn empty() -> JqObject` | The empty object. |
 | `pub fn with_capacity(capacity: usize) -> JqObject` | An empty object with room for `capacity` entries. |
-| `pub fn from_owned(entries: Vec<(JqString, JqValue)>) -> JqObject` | An object over `entries`, whose keys must be distinct (not checked). |
+| `pub fn from_owned(entries: Vec<(JqString, JqValue)>) -> JqObject` | An object over owned `entries`. A repeated key keeps its first position and last value. |
 | `pub fn from_entries(entries: Vec<(JqString, JqValue)>) -> JqObject` | An object from entries in order, where a repeated key keeps its first position and last value. |
 | `pub fn count(&self) -> usize` | The number of entries. |
 | `pub fn is_empty(&self) -> bool` | Whether there are no entries. |

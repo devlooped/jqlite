@@ -1,6 +1,7 @@
 //! A parsed expression.
 
 use std::collections::HashMap;
+use std::fmt;
 use std::sync::Arc;
 
 use crate::binding::BoundProgram;
@@ -23,6 +24,12 @@ pub struct JqExpression {
     max_depth: usize,
     debug: Option<JqHandler>,
     stderr: Option<JqHandler>,
+}
+
+impl fmt::Debug for JqExpression {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("JqExpression").field("max_depth", &self.max_depth).finish_non_exhaustive()
+    }
 }
 
 impl JqExpression {

@@ -139,8 +139,11 @@ insertion order, and `TryGetValue(key)`. The full list is in the [API reference]
 | boolean | `KindFalse`, `KindTrue` | `Bool(b)`, `IsTruthy()` |
 | number | `KindNumber` | `Number(f)`, `AsNumber() float64` |
 | string | `KindString` | `String(s)`, `AsString() string` |
-| array | `KindArray` | `NewArray(...)`, `AsArray() *Array` |
-| object | `KindObject` | `NewObject(...)`, `AsObject() *Object` |
+| array | `KindArray` | `NewArray(...)`, `FromArray(*Array)`, `AsArray() *Array` |
+| object | `KindObject` | `NewObject(...)`, `FromObject(*Object)`, `AsObject() *Object` |
+
+`FromArray` and `FromObject` wrap existing containers without copying, including the results of
+`Append` and `Set`. Nil pointers and zero containers become the canonical empty containers.
 
 The kinds are declared in jq's sort order. `TypeName()` gives the name jq's `type` gives
 (`"boolean"` for both booleans).

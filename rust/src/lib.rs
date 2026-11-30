@@ -44,6 +44,6 @@ pub use jq::{evaluate, parse, parse_with};
 pub use jq_error::JqError;
 pub use jq_expression::JqExpression;
 pub use jq_file_resolver::JqFileResolver;
-pub use jq_options::JqOptions;
+pub use jq_options::{JqHandler, JqOptions};
 pub use jq_resolver::{JqModuleKind, JqResolver};
 pub use values::{JqArray, JqKind, JqObject, JqString, JqValue};
