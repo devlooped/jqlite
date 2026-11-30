@@ -27,6 +27,7 @@ site_project_github_repo = "jqlite"
 site_project_owner_name = "Daniel Cazzulino"
 site_project_owner_alias = "kzu"
 site_project_owner_url = "https://github.com/kzu"
+site_project_twitter_user = "devlooped"
 
 template_theme_override_styles = ["/css/jqlite.scss"]
 template_prism_components = template_prism_components | array.add "prism-jq.min.js"
@@ -35,10 +36,10 @@ template_footer_content_license_html = "- <a href=\"https://github.com/devlooped
 
 site_project_init
 
-# The project has no social banner: the cards carry the title and the description only.
+# The project has no social banner, so the cards carry the title and the description.
+# Lunet writes twitter:site as "@" plus the user, so this is @devlooped.
 with cards
     twitter.card = "summary"
-    twitter.user = null
     twitter.image = null
     og.image = null
 end
