@@ -339,11 +339,12 @@ its own evaluation).
 
 ### Reading a JSONL file
 
-Use `JsonSerializer.DeserializeAsyncEnumerable<JsonElement>` (System.Text.Json 9 or later 
-for `topLevelValues`) to turn a stream of newline-delimited JSON objects into an 
-`IAsyncEnumerable<JsonElement>`:
+This example uses .NET 8 or later. It reads one JSON value per non-blank line with
+`File.ReadLinesAsync` and `JsonDocument.Parse`, which work with reflection-based serialization
+disabled, including in Native AOT apps.
 
 ```csharp
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using JQLite;
 
@@ -352,18 +353,26 @@ using JQLite;
 // {"id":2,"name":"Bob","dept":"Marketing"}
 // {"id":3,"name":"Charlie","dept":"Engineering"}
 
-using var stream = File.OpenRead("users.jsonl");
-var elements = JsonSerializer.DeserializeAsyncEnumerable<JsonElement>(
-    stream, topLevelValues: true);
-
 await foreach (var result in Jq.EvaluateAsync(
     """
     select(.dept == "Engineering") | .name
     """,
-    elements))
+    ReadJsonLines("users.jsonl")))
     Console.WriteLine(result);
 // Alice
 // Charlie
+
+static async IAsyncEnumerable<JsonElement> ReadJsonLines(string path,
+    [EnumeratorCancellation] CancellationToken cancellationToken = default)
+{
+    await foreach (var line in File.ReadLinesAsync(path, cancellationToken))
+    {
+        if (string.IsNullOrWhiteSpace(line))
+            continue;
+        using var doc = JsonDocument.Parse(line);
+        yield return doc.RootElement.Clone();
+    }
+}
 ```
 
 This overload parses the expression when the enumeration starts, so a `JqParseException` 
@@ -371,7 +380,7 @@ surfaces at the first `await foreach` step.
 
 ### Reusing a parsed expression across multiple streams
 
-Parse the expression once and pass it to `EvaluateAsync` to avoid re-parsing on every call:
+Parse the expression once and pass it to `EvaluateAsync` with the same `ReadJsonLines` helper:
 
 ```csharp
 JqExpression filter = Jq.Parse(
@@ -381,11 +390,7 @@ JqExpression filter = Jq.Parse(
 
 foreach (var logFile in Directory.GetFiles("logs", "*.jsonl"))
 {
-    using var stream = File.OpenRead(logFile);
-    var elements = JsonSerializer.DeserializeAsyncEnumerable<JsonElement>(
-        stream, topLevelValues: true);
-
-    await foreach (var result in Jq.EvaluateAsync(filter, elements))
+    await foreach (var result in Jq.EvaluateAsync(filter, ReadJsonLines(logFile)))
         Console.WriteLine(result);
 }
 ```
@@ -512,9 +517,18 @@ that make the profile portable. Those you are most likely to notice:
 - The package is now `JQLite` (it was `Devlooped.JQSharp`), and its namespace is `JQLite` (it was `Devlooped`).
 - `Jq.Evaluate` and `JqExpression.Evaluate` return an `IReadOnlyList<JsonElement>`; the new 
   callback overload streams results.
+- `Jq.Parse(expression, JqResolver? resolver = null)` became three overloads:
+  `Parse(expression)`, `Parse(expression, resolver)` and `Parse(expression, options)`, taking a
+  `JqOptions`. None accepts `null`: replace `Jq.Parse(text, null)` with
+  `Jq.Parse(text)`.
+- The `Jq.EvaluateAsync` overloads that took a `CancellationToken` as the third argument are gone:
+  the variables come third. Name the token, `Jq.EvaluateAsync(expression, input, cancellationToken: token)`.
 - `JqParseException` and `JqHaltException` derive from `JqException`, which is no longer sealed.
 - An empty expression means `.`.
 - Unknown functions, labels and modules fail at `Jq.Parse` rather than when evaluated.
+- `halt` ends the evaluation normally and keeps the results produced before it. `halt_error`
+  throws a `JqHaltException` with the value and the exit code. In 1.x, both ended the evaluation
+  without results and without an exception.
 - `JqResolver` has a new contract (`GetCanonicalPath` and `Open`), and data imports bind an array.
 - Output numbers are written in the canonical form described in [The jqlite profile](#the-jqlite-profile).
 - Lone surrogates in strings become U+FFFD.
