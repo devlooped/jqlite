@@ -1,14 +1,18 @@
 # Changelog
 
-## Unreleased
+## [go/v1.0.1](https://github.com/devlooped/jqlite/tree/go/v1.0.1) (2026-12-19)
 
-- .NET rejects negative `JqOptions.MaxDepth` with `ArgumentOutOfRangeException`. Go rejects negative
-  `Options.MaxDepth` before binding. Callers that used a negative value for Go's default can use
-  zero or omit the field.
-- TypeScript throws `RangeError` for supplied `maxDepth` values that are outside the nonnegative
-  safe-integer range, including fractions and non-finite values. Omit the option or use `undefined`
-  to select the default.
-- Python now types `Options(clock=None)` as a supported way to evaluate without a clock.
+[Full Changelog](https://github.com/devlooped/jqlite/compare/v1.0.1...go/v1.0.1)
+
+## [v1.0.1](https://github.com/devlooped/jqlite/tree/v1.0.1) (2026-12-19)
+
+[Full Changelog](https://github.com/devlooped/jqlite/compare/go/v1.0.0...v1.0.1)
+
+:sparkles: Implemented enhancements:
+
+- Bump NuGetizer to 1.6.0 and add JQLite .NET skill [\#79](https://github.com/devlooped/jqlite/pull/79) (@kzu)
+- Specify portable host options and diagnostics [\#76](https://github.com/devlooped/jqlite/pull/76) (@kzu)
+- Close host API gaps in the jqlite ports [\#75](https://github.com/devlooped/jqlite/pull/75) (@kzu)
 
 ## [go/v1.0.0](https://github.com/devlooped/jqlite/tree/go/v1.0.0) (2026-11-26)
 
