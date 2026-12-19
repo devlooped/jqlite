@@ -1,5 +1,13 @@
 # Changelog
 
+## [go/v1.0.2](https://github.com/devlooped/jqlite/tree/go/v1.0.2) (2026-12-19)
+
+[Full Changelog](https://github.com/devlooped/jqlite/compare/v1.0.2...go/v1.0.2)
+
+## [v1.0.2](https://github.com/devlooped/jqlite/tree/v1.0.2) (2026-12-19)
+
+[Full Changelog](https://github.com/devlooped/jqlite/compare/go/v1.0.1...v1.0.2)
+
 ## [go/v1.0.1](https://github.com/devlooped/jqlite/tree/go/v1.0.1) (2026-12-19)
 
 [Full Changelog](https://github.com/devlooped/jqlite/compare/v1.0.1...go/v1.0.1)
